@@ -2,68 +2,69 @@ using System.Text;
 using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Logic;
 using iTunesSmartParser.Fields;
+using static iTunesSmartParser.Playlists.CriteriaLayout;
 
 namespace iTunesSmartParser.Playlists;
 
+/// <summary>
+/// Reads values from the bytes of a smart playlist's criteria. See <see cref="CriteriaLayout"/> for what the bytes are.
+/// Where a method takes an offset, it is of the start of the rule that is being read.
+/// </summary>
 public class CriteriaHelper(byte[] criteria)
 {
-    #region constants
+    // The numbers in a rule are 8 bytes. Only the last 4 are read, as the first 4 are 0 for everything that is read.
+    private const int NUMBER_LENGTH = 8;
+    private const int NUMBER_READ_LENGTH = 4;
 
-    // CRITERIA OFFSETS
-    // Offsets for bytes which...
-    const int FIELD = 139; // determine what is being matched (Artist, Album, &c) - Absolute offset
+    // offsets from the start of a rule to a playlist's id, which is two numbers. They are in the 44 bytes of the prefix
+    // that are 0 for every other kind of rule.
+    private const int PLAYLISTA = 23;
+    private const int PLAYLISTB = 27;
 
-    const int LOGICTYPE = 15; // determine whether all or any criteria must match - Absolute offset
+    /// <summary>
+    /// The offset of the first rule in the criteria
+    /// </summary>
+    public static int StartingOffset => HEADER_LENGTH;
 
-    const int
-        LOGICSIGN = 1; // determine whether the matching rule is positive or negative (e.g., is vs. is not) - Relative offset from FIELD
-
-    const int
-        LOGICVARIANT = 3; // determine whether the rule is about a range, a time span or a list of values - Relative offset from FIELD
-
-    const int LOGICRULE = 4; // determine the kind of logic used (is, contains, begins, &c) - Relative offset from FIELD
-
-    const int
-        SUBLOGICTYPE =
-            68; // determine whether all or any criteria must match in the subexpression - Relative offset from FIELD
-    const int SUBINT = 61; // begin the int field that counts subexpressions - Relative offset from FIELD
-    const int SUBEXPRESSIONLENGTH = 192; // The length of a subexpression starting from FIELD
-
-    const int STRINGLENGTH = 49; // begin the int that is the length in bytes of the string - Relative offset from FIELD
-    const int STRING = 53; // begin string data - Relative offset from FIELD
-    const int INTA = 57; // begin the first int - Relative offset from FIELD
-    const int INTB = 24; // begin the second int - Relative offset from INTA
-    const int PLAYLISTA = 20; // begin the first playlist field - Relative offset from FIELD
-    const int PLAYLISTB = 4; // begin the second playlist field - Relative offset from PLAYLISTA
-    const int INTLENGTH = 67; // The length on a int criteria starting at the first int
-
-    const int TIMEMULTIPLE = 73; // begin the int with the multiple of time - Relative offset from FIELD
-    const int TIMEVALUE = 65; // begin the inverse int with the value of time - Relative offset from FIELD
-
-    public static int StartingOffset => FIELD;
-
-    #endregion
-
-    public int Field(int offset) => criteria[offset];
+    public int Field(int offset) => ReadInt(offset + PREFIX_FIELD);
 
     #region logic properties
 
-    public bool LogicIsOr => criteria[LOGICTYPE] == 1;
+    /// <summary>
+    /// Whether any of the rules at the top need to match, rather than all of them
+    /// </summary>
+    public bool LogicIsOr => ListIsOr(0);
 
-    public bool SubLogicIsOr(int offset) => criteria[offset + SUBLOGICTYPE] == 1;
+    /// <summary>
+    /// Whether any of the rules in a group need to match, rather than all of them
+    /// </summary>
+    public bool SubLogicIsOr(int offset) => ListIsOr(NestedListOffset(offset));
 
-    public Sign GetSign(int offset) => (Sign) criteria[offset + LOGICSIGN];
+    public Sign GetSign(int offset) => (Sign) criteria[offset + PREFIX_SIGN];
 
-    public Operator GetRule(int offset) => (Operator) criteria[offset + LOGICRULE];
+    public Operator GetRule(int offset) => (Operator) criteria[offset + PREFIX_OPERATOR];
 
-    private RuleVariant GetVariant(int offset) => (RuleVariant) criteria[offset + LOGICVARIANT];
+    private RuleVariant GetVariant(int offset) => (RuleVariant) criteria[offset + PREFIX_VARIANT];
 
     public bool IsRangeField(int offset) =>
         GetRule(offset) == Operator.Other && GetVariant(offset) == RuleVariant.Range;
 
-    public int NumberOfSubExpressions(int offset) => Utils.ByteToInt(criteria.Skip(offset + SUBINT).Take(4));
+    /// <summary>
+    /// The number of rules directly in a group
+    /// </summary>
+    public int NumberOfSubExpressions(int offset) => ReadInt(NestedListOffset(offset) + HEADER_RULE_COUNT);
 
-    public static int PostSubExpressionOffset(int offset) => offset + SUBEXPRESSIONLENGTH;
+    /// <summary>
+    /// The offset of the first rule in a group. The rules in a group follow directly after its header.
+    /// </summary>
+    public static int PostSubExpressionOffset(int offset) => NestedListOffset(offset) + HEADER_LENGTH;
+
+    private bool ListIsOr(int listOffset) => ReadInt(listOffset + HEADER_CONJUNCTION) == 1;
+
+    /// <summary>
+    /// The list of rules that a group has in its data
+    /// </summary>
+    private static int NestedListOffset(int groupOffset) => groupOffset + PREFIX_LENGTH;
 
     #endregion
 
@@ -74,9 +75,9 @@ public class CriteriaHelper(byte[] criteria)
     /// </summary>
     public string ReadStringContent(int offset)
     {
-        var start = offset + STRING;
+        var start = offset + PREFIX_LENGTH;
 
-        var length = Utils.ByteToInt(criteria.Skip(offset + STRINGLENGTH).Take(4));
+        var length = ReadInt(offset + PREFIX_DATA_LENGTH);
 
         // don't read past the end if the data is cut short
         length = Math.Clamp(length, 0, criteria.Length - start);
@@ -85,49 +86,50 @@ public class CriteriaHelper(byte[] criteria)
         return Encoding.BigEndianUnicode.GetString(criteria, start, length - length % 2);
     }
 
-    // A rule's data ends 3 bytes before the next rule's FIELD, because the first 3 bytes of a field's 4 byte id are 0.
-    public static int PostStringOffset(int offset, string content) => offset + STRING + 2 * content.Length + 3;
+    /// <summary>
+    /// The offset of the rule after a string rule
+    /// </summary>
+    public static int PostStringOffset(int offset, string content) => offset + PREFIX_LENGTH + 2 * content.Length;
 
     #endregion
 
     #region ints
 
-    public int IntA(int offset) => HandleIntField(offset, INTA);
+    public int IntA(int offset) => HandleIntField(offset, FROM_VALUE);
 
-    public int IntB(int offset) => HandleIntField(offset, INTA + INTB);
+    public int IntB(int offset) => HandleIntField(offset, TO_VALUE);
 
-    private int HandleIntField(int offset, int valueOffset)
+    private int HandleIntField(int offset, int numberOffset)
     {
-        var rawValue = Utils.ByteToInt(criteria.Skip(offset + valueOffset).Take(4));
-        
+        var rawValue = Utils.ByteToInt(NumberBytes(offset, numberOffset));
+
         // ratings field requires special attention as it gives weird numbers like 109 for 5 stars
         if ((IntFields) Field(offset) == IntFields.Rating)
         {
             return RatingScale.ToStars(rawValue);
         }
-        
+
         return rawValue;
-    } 
-    
+    }
+
     #endregion
 
     #region dates
 
-    public DateTime DateA(int offset) => Utils.BytesToDateTime(criteria.Skip(offset + INTA).Take(4));
+    public DateTime DateA(int offset) => Utils.BytesToDateTime(NumberBytes(offset, FROM_VALUE));
 
-    public DateTime DateB(int offset) => Utils.BytesToDateTime(criteria.Skip(offset + INTA + INTB).Take(4));
+    public DateTime DateB(int offset) => Utils.BytesToDateTime(NumberBytes(offset, TO_VALUE));
 
     public bool IsTimeSpanRule(int offset) =>
         GetRule(offset) == Operator.Other && GetVariant(offset) == RuleVariant.TimeSpan;
 
-    public TimeUnits TimeUnits(int offset) =>
-        (TimeUnits) Utils.ByteToInt(criteria.Skip(offset + TIMEMULTIPLE).Take(4));
+    public TimeUnits TimeUnits(int offset) => (TimeUnits) Utils.ByteToInt(NumberBytes(offset, FROM_UNITS));
 
     // Determine the number of the given time unit
     // (I have no idea why this needs two's complement, needs to be capped or the + 1)
     public int TimeSpanValue(int offset)
     {
-        var bytes = criteria.Skip(offset + TIMEVALUE).Take(4);
+        var bytes = NumberBytes(offset, FROM_DATE);
 
         var flippedBytes = bytes.Select(b => (byte) ~b);
 
@@ -138,16 +140,25 @@ public class CriteriaHelper(byte[] criteria)
 
     #region playlist ids
 
-    private int PlaylistA(int offset) => Utils.ByteToInt(criteria.Skip(offset + PLAYLISTA).Take(4));
+    private int PlaylistA(int offset) => ReadInt(offset + PLAYLISTA);
 
-    private int PlaylistB(int offset) => Utils.ByteToInt(criteria.Skip(offset + PLAYLISTA + PLAYLISTB).Take(4));
+    private int PlaylistB(int offset) => ReadInt(offset + PLAYLISTB);
 
     // creates two 8 digit hex strings representing each number. E.g. (A: 1, B:255) would be 00000001000000FF
     public string PlaylistId(int offset) => $"{PlaylistA(offset):X8}{PlaylistB(offset):X8}";
 
     #endregion
 
-    public static int PostFixedLengthFieldOffset(int offset) => offset + INTA + INTLENGTH;
+    /// <summary>
+    /// The offset of the rule after a rule that has a number or a date
+    /// </summary>
+    public static int PostFixedLengthFieldOffset(int offset) => offset + PREFIX_LENGTH + FIXED_DATA_LENGTH;
 
     public bool KeepReading(int offset) => offset < criteria.Length;
+
+    private int ReadInt(int offset) => Utils.ByteToInt(criteria.Skip(offset).Take(4));
+
+    private IEnumerable<byte> NumberBytes(int offset, int numberOffset) =>
+        criteria.Skip(offset + PREFIX_LENGTH + numberOffset + NUMBER_LENGTH - NUMBER_READ_LENGTH)
+            .Take(NUMBER_READ_LENGTH);
 }
