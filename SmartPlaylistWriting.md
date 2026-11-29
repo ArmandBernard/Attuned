@@ -9,7 +9,8 @@ All in `iTunesParser/`:
 
 | Piece | What it does |
 |---|---|
-| `Playlists/CriteriaEncoder.cs` | `Conjunction` to the bytes of `Smart Criteria`. The inverse of `CriteriaParser`. **The byte layout is documented at the top of this file.** |
+| `Playlists/CriteriaLayout.cs` | **The byte layout of `Smart Criteria`**, documented at the top of the file, with the names of the offsets. Shared by the parser and the encoder. |
+| `Playlists/CriteriaEncoder.cs` | `Conjunction` to the bytes of `Smart Criteria`. The inverse of `CriteriaParser`. |
 | `Playlists/InfoWriter.cs` | Sets values in the 112 bytes of `Smart Info` (limit, live updating, matching). The inverse of `InfoHelper`. |
 | `Xml/PlaylistWriter.cs` | `ApplyPatch(doc, id, PlaylistPatch)` edits a playlist in the XML document in place. Follows `TrackListWriter`. |
 | `Data/PlaylistPatch.cs` | Partial update: name, limit, live updating, rules. A `null` rules value turns matching off and keeps the saved rules. |
