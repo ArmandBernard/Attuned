@@ -1,5 +1,6 @@
 using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Limits;
+using iTunesSmartParser.Validation;
 
 namespace iTunesSmartParser.Playlists;
 
@@ -54,22 +55,10 @@ public static class InfoWriter
     /// <summary>
     /// A copy of the info with the limit set
     /// </summary>
+    /// <exception cref="InvalidLimitException">The limit can't be stored</exception>
     public static byte[] SetLimit(byte[] original, Limit limit)
     {
-        if (!Enum.IsDefined(limit.Units))
-        {
-            throw new ArgumentException($"{limit.Units} is not a unit that a limit can be in.", nameof(limit));
-        }
-
-        if (!Enum.IsDefined(limit.SortBy))
-        {
-            throw new ArgumentException($"{limit.SortBy} is not a way that a limit can select songs.", nameof(limit));
-        }
-
-        if (limit.Amount < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(limit), limit.Amount, "A limit can't be below 0.");
-        }
+        LimitValidator.ThrowIfInvalid(limit);
 
         var info = Copy(original);
 

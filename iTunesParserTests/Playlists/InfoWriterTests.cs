@@ -2,6 +2,7 @@ using iTunesParserTests.Xml.TestPlaylists;
 using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Limits;
 using iTunesSmartParser.Playlists;
+using iTunesSmartParser.Validation;
 
 namespace iTunesParserTests.Playlists;
 
@@ -114,31 +115,14 @@ public class InfoWriterTests
         InfoWriter.SetLimit(InfoWriter.NewInfo(), new Limit(true, LimitUnits.Items, 1, false, SelectionMethods.Name, descending))[13]
             .Should().Be(expected);
 
+    // what is wrong with a limit is tested in LimitValidatorTests
     [Test]
-    public void SetLimit_GivenAnUnknownUnit_Throws()
-    {
-        var act = () => InfoWriter.SetLimit(InfoWriter.NewInfo(),
-            new Limit(true, (LimitUnits) 9, 1, false, SelectionMethods.Random, true));
-
-        act.Should().Throw<ArgumentException>();
-    }
-
-    [Test]
-    public void SetLimit_GivenAnUnknownSortField_Throws()
-    {
-        var act = () => InfoWriter.SetLimit(InfoWriter.NewInfo(),
-            new Limit(true, LimitUnits.Items, 1, false, (SelectionMethods) 0x7f, true));
-
-        act.Should().Throw<ArgumentException>();
-    }
-
-    [Test]
-    public void SetLimit_GivenANegativeAmount_Throws()
+    public void SetLimit_GivenALimitThatCantBeStored_Throws()
     {
         var act = () => InfoWriter.SetLimit(InfoWriter.NewInfo(),
             new Limit(true, LimitUnits.Items, -1, false, SelectionMethods.Random, true));
 
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        act.Should().Throw<InvalidLimitException>().Which.Errors.Should().ContainSingle().Which.Path.Should().Be("Amount");
     }
 
     [TestCase(true)]

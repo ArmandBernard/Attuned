@@ -405,7 +405,7 @@ public class PlaylistWriterTests
             Name = "Renamed", Limit = new Limit(true, LimitUnits.Items, -5, false, SelectionMethods.Random, true)
         });
 
-        act.Should().Throw<ArgumentOutOfRangeException>();
+        act.Should().Throw<InvalidLimitException>();
         AssertDocumentUnchanged();
     }
 
