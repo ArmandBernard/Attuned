@@ -114,12 +114,13 @@ repository because it quotes the code.
 
 ### Fields in the dialog
 
-The dialog's field list (49 fields) was compared with our tables. Everything is there except five fields:
-**Album Love, Album Rating, Movement Name, Movement Number and Work**. Their ids are not known. The binary analysis
-found some string and number ids with no names (see above), and these are probably among them, but there is no way to
-tell which is which without a playlist that uses each. The other names differ from ours only in spelling: Ticked is
-`Checked`, Time is `Duration`, Disc Number is `DiskNumber`, Content Rating is probably `VideoRating`. We also have
-`Podcast` (0x39), which the dialog doesn't offer.
+Every field in the dialog's list (49 fields) is in our tables. Five were missing, and a playlist made in iTunes with a
+rule on each gave their ids: **Album Love** `0x9C` (a list, with the same values as Love), **Album Rating** `0x5A`
+(stars, stored like a rating), **Movement Name** `0xA0` and **Work** `0x9F` (strings), and **Movement Number**
+`0xA1` (a number). The other names differ from ours only in spelling: Ticked is `Checked`, Time is `Duration`, Disc
+Number is `DiskNumber`, Content Rating is probably `VideoRating`. We also have `Podcast` (0x39), which the dialog
+doesn't offer. Because the dialog has no other fields, the unnamed ids listed above are not something a person can
+make in a smart playlist.
 
 ### Known limitation: order of rules and groups
 
@@ -135,7 +136,7 @@ Run everything that does not need a private library:
 
     dotnet test iTunesParserTests/iTunesParserTests.csproj
 
-(294 tests at the time of writing.)
+(303 tests at the time of writing.)
 
 | File | Covers |
 |---|---|
@@ -181,8 +182,6 @@ a copy of the live file) and compare. Name them starting with "TEST".
 8. A rule with Japanese text in it.
 9. For byte 21: it would settle it to open an old library backup in iTunes (the "Previous iTunes Libraries" or
    CopyTrans backups) and see whether playlists without a Media Kind group get one, with the byte set.
-10. A playlist with a rule on each of Album Love, Album Rating, Movement Name, Movement Number and Work, to get their
-    field ids.
 
 For each one, the quickest check is to add the playlist to the fixtures as an XML file in `Xml/TestPlaylists/` (a
 playlist's `<dict>` up to the end of `Smart Criteria`) and list it in `SmartPlaylistTestData.SmartPlaylists`. That
