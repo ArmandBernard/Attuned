@@ -35,8 +35,9 @@ iTunes on 2026-11-28):
   groups within one list can differ (see below).
 - Rules that have been checked against iTunes output: strings (is, contains, starts with, ends with, and negated),
   ratings (every operator the dialog offers: is, is not, greater than, less than, in the range), absolute dates (range
-  and greater than), "in the last N days/weeks/months" (and negated), media kind (is and is not) and location lists,
-  playlist rules (is and is not), nesting to three levels, all/any.
+  and greater than), "in the last N days/weeks/months" (and negated), media kind (every kind the dialog offers) and
+  location lists, playlist rules (is and is not), Ticked (true and false), the fields Album Love, Album Rating, Movement
+  Name, Movement Number and Work, nesting to three levels, all/any.
 - Editing keeps every `Smart Info` byte that is not understood, so an edit never loses anything iTunes put there.
 
 ## What is NOT proven
@@ -47,8 +48,11 @@ section), which is better than a guess but is not the same as seeing iTunes writ
 - **Numbers:** Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. Ratings are
   proven, other integer fields are assumed to be stored the same way. The code builds them unscaled, so a rule on Size,
   Duration or Sample Rate should hold the plain number, but what units the dialog shows for those has not been found.
-- **Booleans:** Checked, Purchased, Has Artwork. From iTunes' code: stored as a positive "is" rule on 1 (true) or 0
-  (false), never negated. The parser also reads a negated rule.
+- **Booleans:** Has Artwork and Purchased. Ticked is proven: both true and false are stored as a rule that "is" 1, and
+  the sign says which, with true being the negated one (the rule is about the track not being ticked). Has Artwork and
+  Purchased are taken to be the other way round (true is the plain rule), which may well be wrong. The analysis of
+  iTunes' code said iTunes builds a boolean as "is 1" or "is 0" with a positive sign, but that is one function for
+  building rules and not what the dialog writes. The parser still reads a rule that "is" 0.
 - **Lists:** Love, iCloud Status. (Media Kind and Location are proven.)
 - **Dates:** "is" and "less than" (only "range" and "greater than" are proven).
 - **Limits:** only the defaults (25 items, random) and "most played" have been compared. iTunes' code confirms the five
@@ -70,15 +74,19 @@ analysis only, nothing was run) and found the only place that sets this byte to 
 iTunes loads a library that was saved by an older version (the same code that mentions `Migration.plist`). For each
 ordinary smart playlist whose rules don't mention Media Kind, it works out the kind of the playlist's tracks, adds a
 group of Media Kind rules in front of the existing rules, and sets the byte. The "new playlist" and "edit" dialogs add
-the same group themselves and leave the byte at 0. That fits what we see: every playlist with the byte set has a Media
+the same group themselves, when a kind of media is chosen at the top of the dialog (with "all media" there is no
+group, and the rules are directly under the top), and leave the byte at 0. That fits what we see: every playlist with the byte set has a Media
 Kind group first, but so do most with it unset, and the built-in playlists (Music, Films and so on) don't have it set.
 It was not found being read, apart from copying it, so nothing seems to treat it differently afterwards.
 
 What follows for writing playlists:
 - New playlists get 0, and editing keeps whatever is there, which is what `InfoWriter` does.
 - The shape iTunes makes for a new playlist is all of [any of the Media Kind rules, all of the person's rules]. The
-  kind group depends on the kind chosen in the dialog (Music is two rules, Music and Music Video). The front end already
-  hides these rules (`Conjunctions.tsx`), so creating a playlist needs to add that group, and editing needs to keep it.
+  kind group depends on the kind chosen in the dialog (Music is two rules, Music and Music Video), and there is no
+  group for "all media". The front end already hides these rules (`Conjunctions.tsx`), so creating a playlist needs
+  to add that group (unless it is for all media), and editing needs to keep it.
+- A media kind rule for Podcast or iTunes Extras is stored as one of a list, and the parser reads it as "is" and the
+  encoder writes "is" for these as one of a list. iTunes U is taken to be the same from iTunes' code.
 - The rest of the info is plain copies of settings, with no other flags found. Byte 19 (always 7) is the number that
   iTunes' default for "selected by" is stored as in a second place (bytes 16 to 19), not a flag.
 
@@ -91,7 +99,8 @@ Two static analyses of iTunes 12.13.12.3's `iTunes.exe` (nothing was run; the fi
 gave the above, and:
 
 - **Seen and now used:** the group flag (a rule prefix's byte 8 is 1 for a group, now named `PREFIX_GROUP`), the
-  constant list header bytes, the booleans, and the playlist rule layout.
+  constant list header bytes and the playlist rule layout. (The analysis of the booleans did not match what the dialog
+  writes, see above. Everything else that has been checked against iTunes output has.)
 - **Not in our tables, and not understood:**
   - **Operators:** iTunes' code also uses operator bytes `0x20` (for Rating) and `0x80` (for Disc Number). Our
     `Operator` doesn't have them. Every operator the dialog offers for a rating is one we have, so `0x20` is not
@@ -136,7 +145,7 @@ Run everything that does not need a private library:
 
     dotnet test iTunesParserTests/iTunesParserTests.csproj
 
-(303 tests at the time of writing.)
+(320 tests at the time of writing.)
 
 | File | Covers |
 |---|---|
@@ -172,7 +181,8 @@ a copy of the live file) and compare. Name them starting with "TEST".
 1. Numbers: Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. For Size,
    Duration and Sample Rate use a value that shows what unit it is stored in. For Disc Number try every
    operator the dialog offers, since iTunes' code uses an operator we don't have (`0x80`). Rating is done.
-2. Booleans: Checked, Purchased, Has Artwork (true and false). This confirms the code-derived layout.
+2. Booleans: Purchased and Has Artwork (true and false). Ticked is done, and was the opposite of what was expected, so
+   these two need checking.
 3. Lists: Kind, Love, Cloud Status, and Location with "is not". Also a Media Kind other than the ones we have.
 4. (Done: "Playlist is X" and "is not" are checked against iTunes output.)
 5. Dates: Date Added, Last Played and Last Skipped with "is" and "is before".
