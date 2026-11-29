@@ -86,6 +86,7 @@ Run everything that does not need a private library:
 | `Xml/PlaylistWriterTests.cs` | Patching, the document being unchanged for no-op patches and failures, layout of the data text |
 | `Xml/TestPlaylists/*.xml` | Playlists saved by iTunes. The four `Test*.xml` were made on purpose, and have their track lists removed. |
 | `Xml/TestPlaylists/SmartPlaylistTestData.cs` | Shared fixtures and helpers to build criteria by hand |
+| `Playlists/EncodedCriteria.cs`, `EncodedInfo.cs` | Read encoded bytes by the names the format gives them, so tests say what is stored instead of where. Their offsets are written separately from the code under test on purpose. |
 
 ### Tests that need the private library
 
