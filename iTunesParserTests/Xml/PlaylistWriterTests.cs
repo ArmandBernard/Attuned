@@ -7,6 +7,7 @@ using iTunesSmartParser.Data.Logic;
 using iTunesSmartParser.Data.Rules;
 using iTunesSmartParser.Fields;
 using iTunesSmartParser.Playlists;
+using iTunesSmartParser.Validation;
 using iTunesSmartParser.Xml;
 
 namespace iTunesParserTests.Xml;
@@ -419,7 +420,7 @@ public class PlaylistWriterTests
             })
         });
 
-        act.Should().Throw<NotSupportedException>();
+        act.Should().Throw<InvalidConjunctionException>();
         AssertDocumentUnchanged();
     }
 

@@ -4,6 +4,7 @@ using iTunesSmartParser.Data.Logic;
 using iTunesSmartParser.Data.Rules;
 using iTunesSmartParser.Fields;
 using iTunesSmartParser.Playlists;
+using iTunesSmartParser.Validation;
 
 namespace iTunesParserTests.Playlists;
 
@@ -207,15 +208,6 @@ public class CriteriaEncoderTests
     public void Encode_GivenALargeNumber_ReadsBackTheSame() =>
         AssertRoundTrips(And(Rules(new IntRule(IntFields.Size, Operator.Greater, Sign.IntPositive, int.MaxValue, null))));
 
-    [Test]
-    public void Encode_GivenARangeWithoutAnEnd_Throws()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(
-            new IntRule(IntFields.Year, Operator.Other, Sign.IntPositive, 1999, null))));
-
-        act.Should().Throw<ArgumentException>().WithMessage("*two values*");
-    }
-
     #endregion
 
     #region dates
@@ -262,15 +254,6 @@ public class CriteriaEncoderTests
         ((DateRule) result.Rules.Single()).ValueA.ToUniversalTime().Should().Be(local.ToUniversalTime());
     }
 
-    [Test]
-    public void Encode_GivenADateTooLateToStore_Throws()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(new DateRule(DateFields.DateAdded, Operator.Is,
-            Sign.IntPositive, new DateTime(2100, 1, 1, 0, 0, 0, DateTimeKind.Utc), null))));
-
-        act.Should().Throw<ArgumentOutOfRangeException>();
-    }
-
     #endregion
 
     #region time spans
@@ -310,15 +293,6 @@ public class CriteriaEncoderTests
         AssertRoundTrips(And(Rules(new TimeSpanRule(DateFields.DateAdded, Operator.Other, Sign.IntNegative,
             TimeSpan.FromDays(days)))));
 
-    [Test]
-    public void Encode_GivenATimeSpanThatIsNotWholeDays_Throws()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(new TimeSpanRule(DateFields.DateAdded, Operator.Other,
-            Sign.IntPositive, TimeSpan.FromHours(36)))));
-
-        act.Should().Throw<ArgumentException>().WithMessage("*whole number of days*");
-    }
-
     #endregion
 
     #region booleans, lists of values and playlists
@@ -349,24 +323,6 @@ public class CriteriaEncoderTests
 
         rule.Skip(56 + 4).Take(4).Should().Equal(BitConverter.GetBytes(expected).Reverse());
         rule[6].Should().Be(@operator == Operator.Other ? (byte) RuleVariant.AnyOf : (byte) RuleVariant.None);
-    }
-
-    [Test]
-    public void Encode_GivenAValueThatIsNotInTheList_Throws()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(
-            new DictionaryRule(DictionaryFields.Love, Operator.Is, Sign.IntPositive, "Adored"))));
-
-        act.Should().Throw<ArgumentException>().WithMessage("*'Adored' is not a value of Love*");
-    }
-
-    [Test]
-    public void Encode_GivenARuleAboutAPlaylist_SaysItIsNotSupported()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(
-            new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, "0AB4B9146BF18882"))));
-
-        act.Should().Throw<NotSupportedException>();
     }
 
     #endregion
@@ -468,40 +424,15 @@ public class CriteriaEncoderTests
 
     #region rejecting rules
 
+    // what is wrong with each kind of rule is tested in ConjunctionValidatorTests
     [Test]
-    public void Encode_GivenAStringRuleWithAnOperatorThatIsForNumbers_Throws()
+    public void Encode_GivenRulesThatCantBeStored_ThrowsWithWhatIsWrong()
     {
         var act = () => CriteriaEncoder.Encode(And(Rules(
             new StringRule(StringFields.Artist, Operator.Greater, Sign.StringPositive, "x"))));
 
-        act.Should().Throw<ArgumentException>().WithMessage("*StringRule can't use the operator Greater*");
-    }
-
-    [Test]
-    public void Encode_GivenAStringRuleWithASignForNumbers_Throws()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(
-            new StringRule(StringFields.Artist, Operator.Is, Sign.IntPositive, "x"))));
-
-        act.Should().Throw<ArgumentException>().WithMessage("*StringRule can't use the sign IntPositive*");
-    }
-
-    [Test]
-    public void Encode_GivenANumberRuleWithASignForStrings_Throws()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(
-            new IntRule(IntFields.Year, Operator.Is, Sign.StringPositive, 1, null))));
-
-        act.Should().Throw<ArgumentException>().WithMessage("*IntRule can't use the sign StringPositive*");
-    }
-
-    [Test]
-    public void Encode_GivenATimeSpanThatIsNotInTheLast_Throws()
-    {
-        var act = () => CriteriaEncoder.Encode(And(Rules(
-            new TimeSpanRule(DateFields.DateAdded, Operator.Is, Sign.IntPositive, TimeSpan.FromDays(1)))));
-
-        act.Should().Throw<ArgumentException>();
+        act.Should().Throw<InvalidConjunctionException>().Which.Errors.Should().ContainSingle()
+            .Which.Path.Should().Be("Rules[0]");
     }
 
     #endregion

@@ -4,6 +4,7 @@ using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Logic;
 using iTunesSmartParser.Data.Rules;
 using iTunesSmartParser.Fields;
+using iTunesSmartParser.Validation;
 using static iTunesSmartParser.Playlists.CriteriaLayout;
 
 namespace iTunesSmartParser.Playlists;
@@ -20,8 +21,6 @@ public static class CriteriaEncoder
     /// </summary>
     private const long UNUSED_VALUE = 0x2dae2dae2dae2daeL;
 
-    private static readonly TimeUnits[] _timeUnitsLargestFirst = [TimeUnits.Months, TimeUnits.Weeks, TimeUnits.Days];
-
     /// <summary>
     /// Encode the rules as iTunes does.
     ///
@@ -32,10 +31,13 @@ public static class CriteriaEncoder
     /// </summary>
     /// <param name="conjunction">The rules to encode</param>
     /// <param name="existing">The criteria the playlist has now, if it has any</param>
-    /// <exception cref="ArgumentException">A rule can't be stored in a smart playlist</exception>
-    /// <exception cref="NotSupportedException">The kind of rule isn't supported yet</exception>
-    public static byte[] Encode(Conjunction conjunction, byte[]? existing = null) =>
-        EncodeList(conjunction, ReadOrder(existing));
+    /// <exception cref="InvalidConjunctionException">A rule can't be stored in a smart playlist</exception>
+    public static byte[] Encode(Conjunction conjunction, byte[]? existing = null)
+    {
+        ConjunctionValidator.ThrowIfInvalid(conjunction);
+
+        return EncodeList(conjunction, ReadOrder(existing));
+    }
 
     private static byte[] EncodeList(Conjunction conjunction, ListOrder? existingOrder)
     {
@@ -176,20 +178,13 @@ public static class CriteriaEncoder
         TimeSpanRule timeSpanRule => EncodeTimeSpan(timeSpanRule),
         BooleanRule booleanRule => EncodeBoolean(booleanRule),
         DictionaryRule dictionaryRule => EncodeDictionary(dictionaryRule),
-        // The way a playlist is referred to isn't known well enough to write: the parser reads the playlist's id from
-        // a different place to the one that other documentation says it is in, and no library was available to see
-        // which was right.
-        PlaylistRule => throw new NotSupportedException("Rules about other playlists can't be written yet."),
-        _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "Unknown kind of rule.")
+        _ => throw new InvalidOperationException($"{rule.GetType().Name} should have been rejected by the validator.")
     };
 
     #region rules
 
     private static byte[] EncodeString(StringRule rule)
     {
-        RequireOperator(rule, Operator.Is, Operator.Contains, Operator.Starts, Operator.Ends);
-        RequireSign(rule, Sign.StringPositive, Sign.StringNegative);
-
         var text = Encoding.BigEndianUnicode.GetBytes(rule.Value);
 
         var bytes = NewRule((int) rule.Field, text.Length, rule.Sign, rule.Operator);
@@ -201,13 +196,10 @@ public static class CriteriaEncoder
 
     private static byte[] EncodeInt(IntRule rule)
     {
-        RequireOperator(rule, Operator.Is, Operator.Greater, Operator.Less, Operator.Other);
-        RequireSign(rule, Sign.IntPositive, Sign.IntNegative);
-
         var isRange = rule.Operator == Operator.Other;
 
         var from = rule.ValueA;
-        var to = isRange ? RequireSecondValue(rule, rule.ValueB) : from;
+        var to = isRange ? rule.ValueB!.Value : from;
 
         if (rule.Field == IntFields.Rating)
         {
@@ -237,13 +229,10 @@ public static class CriteriaEncoder
 
     private static byte[] EncodeDate(DateRule rule)
     {
-        RequireOperator(rule, Operator.Is, Operator.Greater, Operator.Less, Operator.Other);
-        RequireSign(rule, Sign.IntPositive, Sign.IntNegative);
-
         var isRange = rule.Operator == Operator.Other;
 
         var from = Utils.DateTimeToMacSeconds(rule.ValueA);
-        var to = isRange ? Utils.DateTimeToMacSeconds(RequireSecondValue(rule, rule.ValueB)) : from;
+        var to = isRange ? Utils.DateTimeToMacSeconds(rule.ValueB!.Value) : from;
 
         var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
 
@@ -263,13 +252,9 @@ public static class CriteriaEncoder
     /// </summary>
     private static byte[] EncodeTimeSpan(TimeSpanRule rule)
     {
-        RequireOperator(rule, Operator.Other);
-        RequireSign(rule, Sign.IntPositive, Sign.IntNegative);
-
         var seconds = (long) rule.Value.TotalSeconds;
 
-        var unit = ChooseTimeUnit(seconds) ?? throw new ArgumentException(
-            $"{rule.Value} can't be stored as a whole number of days, weeks or months.", nameof(rule));
+        var unit = rule.Value.LargestWholeUnit()!.Value;
 
         var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
 
@@ -284,28 +269,8 @@ public static class CriteriaEncoder
         return bytes;
     }
 
-    /// <summary>
-    /// A time span is stored as a number of one unit, so choose the largest unit that gets it exactly. This means that
-    /// 14 days is stored as "2 weeks".
-    /// </summary>
-    private static TimeUnits? ChooseTimeUnit(long seconds)
-    {
-        foreach (var unit in _timeUnitsLargestFirst)
-        {
-            if (seconds > 0 && seconds % (int) unit == 0)
-            {
-                return unit;
-            }
-        }
-
-        return null;
-    }
-
     private static byte[] EncodeBoolean(BooleanRule rule)
     {
-        RequireOperator(rule, Operator.Is);
-        RequireSign(rule, Sign.IntPositive, Sign.IntNegative);
-
         var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
 
         // The same as an "is 1" rule on a number
@@ -317,9 +282,6 @@ public static class CriteriaEncoder
 
     private static byte[] EncodeDictionary(DictionaryRule rule)
     {
-        RequireOperator(rule, Operator.Is, Operator.Other);
-        RequireSign(rule, Sign.IntPositive, Sign.IntNegative);
-
         var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
 
         // "Other" means the value is one of a list: iTunes uses it for the playlists that are built in
@@ -344,41 +306,12 @@ public static class CriteriaEncoder
     {
         var matches = Dictionaries.For(rule.Field).Where(x => x.Value == rule.Value).Select(x => x.Key).ToList();
 
-        if (matches.Count == 0)
-        {
-            throw new ArgumentException($"'{rule.Value}' is not a value of {rule.Field}.", nameof(rule));
-        }
-
         return rule.Operator == Operator.Is ? matches.First() : matches.Last();
     }
 
     #endregion
 
     #region helpers
-
-    private static T RequireSecondValue<T>(IRule rule, T? value) where T : struct =>
-        value ?? throw new ArgumentException($"A range needs two values, but this {rule.GetType().Name} has one.",
-            nameof(rule));
-
-    private static void RequireOperator(IRule rule, params Operator[] allowed)
-    {
-        if (!allowed.Contains(rule.Operator))
-        {
-            throw new ArgumentException(
-                $"{rule.GetType().Name} can't use the operator {rule.Operator}. It can use {string.Join(", ", allowed)}.",
-                nameof(rule));
-        }
-    }
-
-    private static void RequireSign(IRule rule, params Sign[] allowed)
-    {
-        if (!allowed.Contains(rule.Sign))
-        {
-            throw new ArgumentException(
-                $"{rule.GetType().Name} can't use the sign {rule.Sign}. It can use {string.Join(", ", allowed)}.",
-                nameof(rule));
-        }
-    }
 
     private static byte[] NewFixedRule(int field, Sign sign, Operator @operator)
     {
