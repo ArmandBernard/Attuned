@@ -11,7 +11,7 @@ namespace iTunesSmartParser.Playlists;
 /// Turns a <see cref="Conjunction"/> back into the bytes iTunes stores as a smart playlist's "Smart Criteria". It is the
 /// inverse of <see cref="CriteriaParser"/>.
 ///
-/// The format was worked out by comparing every smart playlist in a real library. All integers are big endian.
+/// These rules are inferred from real smart playlists, but there may be gaps.
 ///
 /// A list of rules ("SLst") is a 136 byte header followed by its rules, one after another:
 /// <code>
@@ -35,12 +35,8 @@ namespace iTunesSmartParser.Playlists;
 ///
 /// A string rule's data is the string in UTF-16, big endian. There is no null at the end.
 ///
-/// Every other kind of rule has 68 bytes of data, made of six 8 byte numbers and 20 bytes of zeros. Each one
-/// is either a number the rule is about or one of these values: the number being matched ("from value"), a relative
-/// date ("from date"), the unit that relative date is in ("from units"), and then a second set of the same three for
-/// the end of a range ("to value", "to date", "to units"). Numbers and dates the rule is about are set as a "from" and
-/// a "to" value, but for any rule that is not a range the "to" is a copy of the "from". Both units are 1 unless the
-/// rule is "in the last".
+/// Every other kind of rule has 68 bytes of data, made of six 8 byte numbers and 20 bytes of zeros. Best to read the
+/// code to figure out the possible combinations.
 ///
 /// A group's data is a nested list of rules, so a group is a prefix with a field of 0, followed by a nested "SLst". The
 /// nested list's rules follow its header directly.
@@ -338,7 +334,7 @@ public static class CriteriaEncoder
         bytes[PREFIX_VARIANT] = (byte) RuleVariant.TimeSpan;
 
         WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, UNUSED_VALUE);
-        // "in the last" a number of units is a date that many units before now
+        // "in the last" a number of units is a date in x units before now
         WriteLong(bytes, PREFIX_LENGTH + FROM_DATE, -(seconds / (int) unit));
         WriteLong(bytes, PREFIX_LENGTH + FROM_UNITS, (int) unit);
         WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, UNUSED_VALUE);

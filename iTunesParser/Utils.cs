@@ -7,7 +7,7 @@ public static class Utils
     /// <summary>
     /// Dates in smart playlist rules are a number of seconds since this moment, as classic Mac OS counted them
     /// </summary>
-    private static readonly DateTime MacEpoch = new(1904, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime _macEpoch = new(1904, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     /// <summary>
     /// Convert bytes to integer.
@@ -29,17 +29,17 @@ public static class Utils
     }
 
     /// <summary>
-    /// Convert a date stored as 4 big endian bytes to a date. The bytes are an unsigned number of seconds since 1904.
+    /// Convert a date stored as 4 big endian bytes to a date.
     /// </summary>
     public static DateTime BytesToDateTime(IEnumerable<byte> bytes) =>
-        MacEpoch.AddSeconds(BinaryPrimitives.ReadUInt32BigEndian(bytes.ToArray()));
+        _macEpoch.AddSeconds(BinaryPrimitives.ReadUInt32BigEndian(bytes.ToArray()));
 
     /// <summary>
-    /// The inverse of <see cref="BytesToDateTime"/>. Dates before 1904 or after 2040 can't be stored.
+    /// The inverse of <see cref="BytesToDateTime"/>.
     /// </summary>
     public static uint DateTimeToMacSeconds(DateTime dateTime)
     {
-        var seconds = Math.Floor((dateTime.ToUniversalTime() - MacEpoch).TotalSeconds);
+        var seconds = Math.Floor((dateTime.ToUniversalTime() - _macEpoch).TotalSeconds);
 
         if (seconds is < 0 or > uint.MaxValue)
         {

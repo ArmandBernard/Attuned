@@ -7,16 +7,10 @@ namespace iTunesSmartParser.Playlists;
 
 public static class CriteriaParser
 {
-    private class StackItem
+    private class StackItem(int numberOfSubConjunctions, Conjunction conjunction)
     {
-        public int NumberOfSubConjunctions;
-        public readonly Conjunction Conjunction;
-
-        public StackItem(int numberOfSubConjunctions, Conjunction conjunction)
-        {
-            NumberOfSubConjunctions = numberOfSubConjunctions;
-            Conjunction = conjunction;
-        }
+        public int NumberOfSubConjunctions = numberOfSubConjunctions;
+        public readonly Conjunction Conjunction = conjunction;
     }
 
     public static Conjunction Parse(byte[] criteria)
