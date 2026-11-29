@@ -40,18 +40,23 @@ iTunes on 2026-11-28):
 
 ## What is NOT proven
 
-These are written from the layout that was worked out, but no iTunes output has been compared:
+These have not been compared with iTunes output. Some are written from a read of iTunes' own code (see the next
+section), which is better than a guess but is not the same as seeing iTunes write them.
 
 - **Numbers:** Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. Ratings are
-  proven, other integer fields are assumed to be stored the same way.
-- **Booleans:** Checked, Purchased, Has Artwork. Assumed to be an "is 1" number rule.
+  proven, other integer fields are assumed to be stored the same way. The code builds them unscaled, so a rule on Size,
+  Duration or Sample Rate should hold the plain number, but what units the dialog shows for those has not been found.
+- **Booleans:** Checked, Purchased, Has Artwork. From iTunes' code: stored as a positive "is" rule on 1 (true) or 0
+  (false), never negated. The parser also reads a negated rule.
+- **Playlist rules** ("playlist is X" and "is not"). From iTunes' code: the persistent id is the number in the rule's
+  data, as both the "from" and the "to" value. The parser used to read it from the padding, which is wrong.
 - **Lists:** Love, iCloud Status. (Media Kind and Location are proven.)
 - **Dates:** "is" and "less than" (only "range" and "greater than" are proven).
-- **Playlist rules** ("playlist is X"). The writer throws `NotSupportedException`. The parser reads the playlist's id
-  from a different place to the one cvzi's later version reads, and there is no sample to say which is right.
-- **Limits:** only the defaults (25 items, random) and "most played" have been compared. Other units and "selected by"
-  options, "match only checked items", and "least" rather than "most" are written from the known byte offsets.
-  `Smart Info` bytes 12 and 13 have never been seen set to anything but 0.
+- **Limits:** only the defaults (25 items, random) and "most played" have been compared. iTunes' code confirms the five
+  units and their numbers. "Match only checked items" and "least" rather than "most" are written from the known byte
+  offsets (bytes 12 and 13), whose meaning the code didn't make clear, and which have never been seen set.
+- **Sort Artist** (field 0x50) was added because iTunes' code has a string field there and it fills the gap among the
+  other sort fields. The name is inferred.
 - **Top level "any".** The all/any byte is proven in groups, but every playlist seen has "all" at the top level.
 - Non-Latin text in a rule is tested against hand-built bytes, not against iTunes.
 
@@ -81,6 +86,33 @@ What follows for writing playlists:
 What has not been checked: whether the migration is the only way to get a 1, and which iTunes version the library
 version it compares with belongs to.
 
+### What else iTunes' code says
+
+Two static analyses of iTunes 12.13.12.3's `iTunes.exe` (nothing was run; the findings are inferred from the code)
+gave the above, and:
+
+- **Seen and now used:** the group flag (a rule prefix's byte 8 is 1 for a group, now named `PREFIX_GROUP`), the
+  constant list header bytes, the booleans, and the playlist rule layout.
+- **Not in our tables, and not understood:**
+  - **Operators:** iTunes also uses operator bytes `0x20` (for Rating) and `0x80` (for Disc Number). Our `Operator`
+    doesn't have them. They are probably "at least" and "at most", but that is a guess. A rating rule that uses one
+    would be read with an operator the validator rejects, so it's worth finding one.
+  - **Variants:** variant `8` is used for some Media Kind rules, and `RuleVariant` doesn't have it.
+  - **Fields:** string fields `0x11`, `0x68`, `0x90`, `0x91`, `0x94`, `0x95`, `0x9F`, `0xA0`, and many number
+    fields (`0x14`, `0x1A`, `0x1B`, `0x1C`, `0x1E`, `0x20` to `0x22`, `0x24`, `0x2A` to `0x30`, `0x35`,
+    `0x3A`, `0x3B`, `0x49`, `0x4D`, `0x5A`, `0x5B`, `0x60` to `0x67`, `0x75`, `0x76`, `0x7D`, `0x88`,
+    `0x8D`, `0x8E`, `0x97`, `0x9C`, `0x9E`, `0xA1` to `0xA7`, `0xBF`, `0xE9`, `0xEC`). The code has no
+    names and only says string or number, so the parser still throws on a rule that uses one. iTunes itself builds rules
+    on `0x1E`, `0x4D`, `0x8D`, `0xA4`, `0xBF`, `0xE5`, `0xE6`, `0xE9` and `0x93`, probably for cloud or sync
+    features, not for the playlists a person makes. The highest field is `0xEC`.
+  - **Media Kind:** `0x8000` is a valid kind with no name.
+  - There is **no table of which operators each field allows**, so the validator checks by kind of rule, not by field.
+- **Not determined:** the units of Size, Duration, Sample Rate and Bit Rate in the dialog, and the meaning of the
+  list header's byte 14 (set if the conjunction has bit 1, which nothing seen sets).
+
+The details are in a scratch file (`ituneslook2b/findings.md` in the session's scratchpad), which is not kept in the
+repository because it quotes the code.
+
 ### Known limitation: order of rules and groups
 
 iTunes lets a rule come before or after a group in the same list. `Conjunction` keeps rules and groups in separate lists,
@@ -95,7 +127,7 @@ Run everything that does not need a private library:
 
     dotnet test iTunesParserTests/iTunesParserTests.csproj
 
-(263 tests at the time of writing.)
+(282 tests at the time of writing.)
 
 | File | Covers |
 |---|---|
@@ -128,10 +160,12 @@ that used it needs it put back.
 Make smart playlists with these rules, then export the library (or save it, as the root `iTunes Music Library.xml` is
 a copy of the live file) and compare. Name them starting with "TEST".
 
-1. Numbers: Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation.
-2. Booleans: Checked, Purchased, Has Artwork (true and false).
-3. Lists: Kind, Love, Cloud Status, and Location with "is not".
-4. "Playlist is X" and "Playlist is not X". This is needed before playlist rules can be written.
+1. Numbers: Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. For Size,
+   Duration and Sample Rate use a value that shows what unit it is stored in. For Rating and Disc Number try every
+   operator the dialog offers, since iTunes' code uses operators we don't have (`0x20`, `0x80`).
+2. Booleans: Checked, Purchased, Has Artwork (true and false). This confirms the code-derived layout.
+3. Lists: Kind, Love, Cloud Status, and Location with "is not". Also a Media Kind other than the ones we have.
+4. "Playlist is X" and "Playlist is not X". The layout comes from iTunes' code, and this confirms it.
 5. Dates: Date Added, Last Played and Last Skipped with "is" and "is before".
 6. Limits: every unit, every "selected by" option with both most and least variants, "match only checked items", live
    updating off, and a limit with rule matching off.
