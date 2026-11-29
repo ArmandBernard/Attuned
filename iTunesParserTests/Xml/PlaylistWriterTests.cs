@@ -23,6 +23,7 @@ public class PlaylistWriterTests
     private const int MOST_PLAYED = 22804;
     private const int REGULAR = 5;
 
+    private static readonly string _fiveStarsPlus = SmartPlaylistTestData.Load("FiveStarsPlus");
     private static readonly string _bestOfWaveshaper = SmartPlaylistTestData.Load("BestOfWaveshaper");
     private static readonly string _mostPlayed = SmartPlaylistTestData.Load("MostPlayed");
 
@@ -31,7 +32,7 @@ public class PlaylistWriterTests
     private XDocument _doc = null!;
 
     private static XDocument NewDocument() => SmartPlaylistTestData.Library(
-        SmartPlaylistTestData.FIVE_STARS_PLUS, _bestOfWaveshaper, _mostPlayed, SmartPlaylistTestData.REGULAR_PLAYLIST);
+        _fiveStarsPlus, _bestOfWaveshaper, _mostPlayed, SmartPlaylistTestData.REGULAR_PLAYLIST);
 
     [SetUp]
     public void SetUp()
@@ -275,7 +276,7 @@ public class PlaylistWriterTests
     [Test]
     public void ApplyPatch_Rules_KeepsTheOrderOfRulesAndGroupsInThePlaylist()
     {
-        var (info, _) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.FIVE_STARS_PLUS);
+        var (info, _) = SmartPlaylistTestData.Blobs(_fiveStarsPlus);
         var group = new Conjunction(ConjunctionType.Or, [],
             [new StringRule(StringFields.Genre, Operator.Is, Sign.StringPositive, "Jazz")]);
         var rule = new IntRule(IntFields.Year, Operator.Is, Sign.IntPositive, 2000, null);

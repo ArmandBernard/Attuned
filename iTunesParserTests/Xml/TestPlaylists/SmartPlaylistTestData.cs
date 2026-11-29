@@ -12,49 +12,6 @@ namespace iTunesParserTests.Xml.TestPlaylists;
 public static partial class SmartPlaylistTestData
 {
     // lang=XML
-    public const string FIVE_STARS_PLUS =
-        """
-        <dict>
-            <key>Playlist ID</key><integer>16371</integer>
-            <key>Playlist Persistent ID</key><string>1468DB66452C9B7F</string>
-            <key>All Items</key><true/>
-            <key>Name</key><string>5 Stars+</string>
-            <key>Smart Info</key>
-            <data>
-            AQEAAwAAAAIAAAAZAAAAAAAAAAcAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAA==
-            </data>
-            <key>Smart Criteria</key>
-            <data>
-            U0xzdAABAAEAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAU0xzdAABAAEAAAACAAAAAQAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAADwAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAABEAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAB
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAARAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAg
-            AAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQRTTHN0AAEAAQAAAAEAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAAAAGQAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-            AAAAAAAAAAAAAAAAAEQAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAbQAAAAAAAAAA
-            AAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA==
-            </data>
-            <key>Playlist Items</key>
-            <array>
-                <dict>
-                    <key>Track ID</key><integer>3702</integer>
-                </dict>
-            </array>
-        </dict>
-        """;
-
-    // lang=XML
     public const string REGULAR_PLAYLIST =
         """
         <dict>
@@ -76,7 +33,7 @@ public static partial class SmartPlaylistTestData
     /// </summary>
     public static IEnumerable<TestCaseData> SmartPlaylists()
     {
-        yield return new TestCaseData(FIVE_STARS_PLUS).SetArgDisplayNames("5 Stars+");
+        yield return new TestCaseData(Load("FiveStarsPlus")).SetArgDisplayNames("5 Stars+");
         yield return new TestCaseData(Load("BestOfWaveshaper")).SetArgDisplayNames("Best of Waveshaper");
         yield return new TestCaseData(Load("FavouriteClassical")).SetArgDisplayNames("favourite classical");
         // does not use its rules
