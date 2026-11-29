@@ -178,6 +178,7 @@ public static class CriteriaEncoder
         TimeSpanRule timeSpanRule => EncodeTimeSpan(timeSpanRule),
         BooleanRule booleanRule => EncodeBoolean(booleanRule),
         DictionaryRule dictionaryRule => EncodeDictionary(dictionaryRule),
+        PlaylistRule playlistRule => EncodePlaylist(playlistRule),
         _ => throw new InvalidOperationException($"{rule.GetType().Name} should have been rejected by the validator.")
     };
 
@@ -276,6 +277,19 @@ public static class CriteriaEncoder
         // The same as an "is 1" rule on a number
         WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, 1);
         WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, 1);
+
+        return bytes;
+    }
+
+    private static byte[] EncodePlaylist(PlaylistRule rule)
+    {
+        var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
+
+        // The playlist's persistent id is a number, and is in the rule's data in the same way as the number in an "is"
+        // rule on a number.
+        var id = Convert.FromHexString(rule.Value);
+        id.CopyTo(bytes, PREFIX_LENGTH + FROM_VALUE);
+        id.CopyTo(bytes, PREFIX_LENGTH + TO_VALUE);
 
         return bytes;
     }

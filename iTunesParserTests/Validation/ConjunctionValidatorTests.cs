@@ -132,9 +132,23 @@ public class ConjunctionValidatorTests
             .ContainSingle().Which.Message.Should().Be("'Adored' is not a value of Love.");
 
     [Test]
-    public void Validate_GivenARuleAboutAPlaylist_SaysItCantBeWrittenYet() =>
-        Validate(new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, "0AB4B9146BF18882"))
-            .Should().ContainSingle().Which.Message.Should().Be("Rules about other playlists can't be written yet.");
+    public void Validate_GivenARuleAboutAPlaylist_FindsNothingWrong() =>
+        Validate(new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntNegative, "0AB4B9146BF18882"))
+            .Should().BeEmpty();
+
+    [TestCase("")]
+    [TestCase("0AB4")]
+    [TestCase("0AB4B9146BF1888G")]
+    [TestCase("0AB4B9146BF188820")]
+    public void Validate_GivenAPlaylistIdThatIsNotSixteenHexDigits_FindsAProblem(string id) =>
+        Validate(new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, id))
+            .Should().ContainSingle().Which.Message.Should().Contain("is not a playlist's persistent id");
+
+    [Test]
+    public void Validate_GivenARuleAboutAPlaylistThatIsNotIs_FindsAProblem() =>
+        Validate(new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Contains, Sign.IntPositive,
+                "0AB4B9146BF18882")).Should().ContainSingle()
+            .Which.Message.Should().StartWith("PlaylistRule can't use the operator Contains");
 
     [Test]
     public void Validate_GivenAFieldThatDoesntExist_FindsAProblem() =>

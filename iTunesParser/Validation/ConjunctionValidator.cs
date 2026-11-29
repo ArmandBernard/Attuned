@@ -83,10 +83,9 @@ public static class ConjunctionValidator
             .Concat(FieldProblems(dictionaryRule.Field))
             .Concat(DictionaryProblems(dictionaryRule)),
 
-        // The way a playlist is referred to isn't known well enough to write: the parser reads the playlist's id from
-        // a different place to the one that other documentation says it is in, and no library was available to see
-        // which was right.
-        PlaylistRule => ["Rules about other playlists can't be written yet."],
+        PlaylistRule playlistRule => OperatorAndSignProblems(playlistRule, [Operator.Is], _numberSigns)
+            .Concat(FieldProblems(playlistRule.Field))
+            .Concat(PlaylistIdProblems(playlistRule)),
 
         _ => [$"{rule.GetType().Name} is not a kind of rule that can be written."]
     };
@@ -136,6 +135,15 @@ public static class ConjunctionValidator
         if (rule.Value.LargestWholeUnit() == null)
         {
             yield return $"{rule.Value} can't be stored as a whole number of days, weeks or months.";
+        }
+    }
+
+    private static IEnumerable<string> PlaylistIdProblems(PlaylistRule rule)
+    {
+        // a persistent id is 8 bytes, written as 16 hexadecimal digits
+        if (rule.Value is not { Length: 16 } || !rule.Value.All(Uri.IsHexDigit))
+        {
+            yield return $"'{rule.Value}' is not a playlist's persistent id, which is 16 hexadecimal digits.";
         }
     }
 

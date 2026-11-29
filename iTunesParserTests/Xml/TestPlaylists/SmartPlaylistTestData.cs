@@ -96,6 +96,23 @@ public static partial class SmartPlaylistTestData
         return rule;
     }
 
+    /// <summary>
+    /// A rule that has numbers (68 bytes of data), with a "from" and a "to" value. The units are 1.
+    /// </summary>
+    public static byte[] NumberRule(byte field, byte sign, byte @operator, long from, long to)
+    {
+        var rule = new byte[56 + 68];
+        rule[3] = field;
+        rule[4] = sign;
+        rule[7] = @operator;
+        BinaryPrimitives.WriteInt32BigEndian(rule.AsSpan(52), 68);
+        BinaryPrimitives.WriteInt64BigEndian(rule.AsSpan(56), from);
+        BinaryPrimitives.WriteInt64BigEndian(rule.AsSpan(56 + 16), 1); // from units
+        BinaryPrimitives.WriteInt64BigEndian(rule.AsSpan(56 + 24), to);
+        BinaryPrimitives.WriteInt64BigEndian(rule.AsSpan(56 + 40), 1); // to units
+        return rule;
+    }
+
     #endregion
 
     [GeneratedRegex(@"<\?xml[^>]*\?>\s*")]

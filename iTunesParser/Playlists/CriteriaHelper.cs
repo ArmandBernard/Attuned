@@ -16,11 +16,6 @@ public class CriteriaHelper(byte[] criteria)
     private const int NUMBER_LENGTH = 8;
     private const int NUMBER_READ_LENGTH = 4;
 
-    // offsets from the start of a rule to a playlist's id, which is two numbers. They are in the 44 bytes of the prefix
-    // that are 0 for every other kind of rule.
-    private const int PLAYLISTA = 23;
-    private const int PLAYLISTB = 27;
-
     /// <summary>
     /// The offset of the first rule in the criteria
     /// </summary>
@@ -140,12 +135,12 @@ public class CriteriaHelper(byte[] criteria)
 
     #region playlist ids
 
-    private int PlaylistA(int offset) => ReadInt(offset + PLAYLISTA);
-
-    private int PlaylistB(int offset) => ReadInt(offset + PLAYLISTB);
-
-    // creates two 8 digit hex strings representing each number. E.g. (A: 1, B:255) would be 00000001000000FF
-    public string PlaylistId(int offset) => $"{PlaylistA(offset):X8}{PlaylistB(offset):X8}";
+    /// <summary>
+    /// A playlist's persistent id is stored as a number, which is the first number in the rule's data. It is read as 16
+    /// hex digits, e.g. 0AB4B9146BF18882.
+    /// </summary>
+    public string PlaylistId(int offset) =>
+        Convert.ToHexString(criteria, offset + PREFIX_LENGTH + FROM_VALUE, NUMBER_LENGTH);
 
     #endregion
 

@@ -412,13 +412,13 @@ public class PlaylistWriterTests
     }
 
     [Test]
-    public void ApplyPatch_ARuleAboutAPlaylist_ThrowsAndLeavesDocumentUnchanged()
+    public void ApplyPatch_ARuleAboutAPlaylistWithABadId_ThrowsAndLeavesDocumentUnchanged()
     {
         var act = () => _writer.ApplyPatch(_doc, WAVESHAPER, new PlaylistPatch
         {
             Rules = new Conjunction(ConjunctionType.And, [], new List<IRule>
             {
-                new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, "0AB4B9146BF18882")
+                new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, "not an id")
             })
         });
 

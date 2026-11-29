@@ -332,6 +332,54 @@ public class CriteriaEncoderTests
         rule.Variant.Should().Be(@operator == Operator.Other ? RuleVariant.AnyOf : RuleVariant.None);
     }
 
+    private const string PLAYLIST_ID = "0AB4B9146BF18882";
+    private const long PLAYLIST_ID_NUMBER = 0x0AB4B9146BF18882;
+
+    [TestCase(Sign.IntPositive)]
+    [TestCase(Sign.IntNegative)]
+    public void Encode_GivenARuleAboutAPlaylist_StoresTheIdAsANumberAtBothEnds(Sign sign)
+    {
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(
+            new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, sign, PLAYLIST_ID)))));
+
+        rule.Field.Should().Be((int) PlaylistFields.PlaylistPersistentId);
+        rule.Operator.Should().Be(Operator.Is);
+        rule.Sign.Should().Be(sign);
+        rule.FromValue.Should().Be(PLAYLIST_ID_NUMBER);
+        rule.ToValue.Should().Be(PLAYLIST_ID_NUMBER);
+    }
+
+    [Test]
+    public void Encode_GivenARuleAboutAPlaylist_HasTheBytesOfARuleWithANumber()
+    {
+        // from how iTunes builds a rule about a playlist: the id as the number, from and to
+        var expected = SmartPlaylistTestData.ListOfRules(1, false,
+            SmartPlaylistTestData.NumberRule(0x28, 0, 1, PLAYLIST_ID_NUMBER, PLAYLIST_ID_NUMBER));
+
+        CriteriaEncoder.Encode(And(Rules(
+                new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, PLAYLIST_ID))))
+            .Should().Equal(expected);
+    }
+
+    [Test]
+    public void Parse_GivenARuleAboutAPlaylist_ReadsTheId()
+    {
+        var criteria = SmartPlaylistTestData.ListOfRules(1, false,
+            SmartPlaylistTestData.NumberRule(0x28, 2, 1, PLAYLIST_ID_NUMBER, PLAYLIST_ID_NUMBER));
+
+        CriteriaParser.Parse(criteria).Rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntNegative, PLAYLIST_ID)
+        }, options => options.IncludingAllRuntimeProperties());
+    }
+
+    [TestCase("0000000000000000")]
+    [TestCase("FFFFFFFFFFFFFFFF")]
+    [TestCase("0AB4B9146BF18882")]
+    public void Encode_GivenAPlaylistId_ReadsBackTheSame(string id) =>
+        AssertRoundTrips(And(Rules(
+            new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, id))));
+
     #endregion
 
     #region groups and order
