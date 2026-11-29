@@ -25,7 +25,8 @@ public class EncodedInfo(byte[] bytes)
     public const int ALWAYS_SEVEN_OFFSET = 19;
 
     /// <summary>
-    /// The offset of a byte that is 0 in some playlists and 1 in others. Nothing else is known about it.
+    /// The offset of a byte that is 0 in some playlists and 1 in others. It looks like a flag that iTunes sets when
+    /// it upgrades an old library. See SmartPlaylistWriting.md.
     /// </summary>
     public const int UNEXPLAINED_OFFSET = 21;
 

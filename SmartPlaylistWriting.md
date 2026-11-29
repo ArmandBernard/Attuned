@@ -55,12 +55,31 @@ These are written from the layout that was worked out, but no iTunes output has 
 - **Top level "any".** The all/any byte is proven in groups, but every playlist seen has "all" at the top level.
 - Non-Latin text in a rule is tested against hand-built bytes, not against iTunes.
 
-### Open question: `Smart Info` byte 21
+### `Smart Info` byte 21
 
-It is 0 in some playlists and 1 in others (17 of the 52 old ones). It does not follow the rules, sort order, limit,
-live updating, number of tracks, or any other key saved with the playlist. Every playlist made fresh in iTunes (the
-three "TEST Byte 21" playlists) has 0, so new playlists are generated with 0. Something that happens later, possibly
-editing the playlist in iTunes, sets it to 1. Nothing is known about what it does.
+It is 0 in some playlists and 1 in others (18 of the 63 in the newer library). It does not follow the rules, sort
+order, limit, live updating, number of tracks, or any other key saved with the playlist. Every playlist made fresh in
+iTunes (the three "TEST Byte 21" playlists) has 0, so new playlists are generated with 0.
+
+**What iTunes' code says (inferred, not confirmed).** A subagent read iTunes 12.13.12.3's `iTunes.exe` (static
+analysis only, nothing was run) and found the only place that sets this byte to 1. It is in the code that runs when
+iTunes loads a library that was saved by an older version (the same code that mentions `Migration.plist`). For each
+ordinary smart playlist whose rules don't mention Media Kind, it works out the kind of the playlist's tracks, adds a
+group of Media Kind rules in front of the existing rules, and sets the byte. The "new playlist" and "edit" dialogs add
+the same group themselves and leave the byte at 0. That fits what we see: every playlist with the byte set has a Media
+Kind group first, but so do most with it unset, and the built-in playlists (Music, Films and so on) don't have it set.
+It was not found being read, apart from copying it, so nothing seems to treat it differently afterwards.
+
+What follows for writing playlists:
+- New playlists get 0, and editing keeps whatever is there, which is what `InfoWriter` does.
+- The shape iTunes makes for a new playlist is all of [any of the Media Kind rules, all of the person's rules]. The
+  kind group depends on the kind chosen in the dialog (Music is two rules, Music and Music Video). The front end already
+  hides these rules (`Conjunctions.tsx`), so creating a playlist needs to add that group, and editing needs to keep it.
+- The rest of the info is plain copies of settings, with no other flags found. Byte 19 (always 7) is the number that
+  iTunes' default for "selected by" is stored as in a second place (bytes 16 to 19), not a flag.
+
+What has not been checked: whether the migration is the only way to get a 1, and which iTunes version the library
+version it compares with belongs to.
 
 ### Known limitation: order of rules and groups
 
@@ -118,8 +137,8 @@ a copy of the live file) and compare. Name them starting with "TEST".
    updating off, and a limit with rule matching off.
 7. Top level "any", and a list with a group before a rule and another with a rule before a group.
 8. A rule with Japanese text in it.
-9. For byte 21: edit one of the fresh playlists in iTunes (change a rule and save, then change it back) and see
-   whether the byte changes.
+9. For byte 21: it would settle it to open an old library backup in iTunes (the "Previous iTunes Libraries" or
+   CopyTrans backups) and see whether playlists without a Media Kind group get one, with the byte set.
 
 For each one, the quickest check is to add the playlist to the fixtures as an XML file in `Xml/TestPlaylists/` (a
 playlist's `<dict>` up to the end of `Smart Criteria`) and list it in `SmartPlaylistTestData.SmartPlaylists`. That
