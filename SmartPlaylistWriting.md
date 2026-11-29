@@ -36,7 +36,7 @@ iTunes on 2026-11-28):
 - Rules that have been checked against iTunes output: strings (is, contains, starts with, ends with, and negated),
   ratings (every operator the dialog offers: is, is not, greater than, less than, in the range), absolute dates (range
   and greater than), "in the last N days/weeks/months" (and negated), media kind (every kind the dialog offers) and
-  location lists, playlist rules (is and is not), Ticked (true and false), the fields Album Love, Album Rating, Movement
+  location lists, playlist rules (is and is not), booleans (Ticked, Purchased and Has Artwork, true and false), the fields Album Love, Album Rating, Movement
   Name, Movement Number and Work, nesting to three levels, all/any.
 - Editing keeps every `Smart Info` byte that is not understood, so an edit never loses anything iTunes put there.
 
@@ -48,11 +48,6 @@ section), which is better than a guess but is not the same as seeing iTunes writ
 - **Numbers:** Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. Ratings are
   proven, other integer fields are assumed to be stored the same way. The code builds them unscaled, so a rule on Size,
   Duration or Sample Rate should hold the plain number, but what units the dialog shows for those has not been found.
-- **Booleans:** Has Artwork and Purchased. Ticked is proven: both true and false are stored as a rule that "is" 1, and
-  the sign says which, with true being the negated one (the rule is about the track not being ticked). Has Artwork and
-  Purchased are taken to be the other way round (true is the plain rule), which may well be wrong. The analysis of
-  iTunes' code said iTunes builds a boolean as "is 1" or "is 0" with a positive sign, but that is one function for
-  building rules and not what the dialog writes. The parser still reads a rule that "is" 0.
 - **Lists:** Love, iCloud Status. (Media Kind and Location are proven.)
 - **Dates:** "is" and "less than" (only "range" and "greater than" are proven).
 - **Limits:** only the defaults (25 items, random) and "most played" have been compared. iTunes' code confirms the five
@@ -99,8 +94,11 @@ Two static analyses of iTunes 12.13.12.3's `iTunes.exe` (nothing was run; the fi
 gave the above, and:
 
 - **Seen and now used:** the group flag (a rule prefix's byte 8 is 1 for a group, now named `PREFIX_GROUP`), the
-  constant list header bytes and the playlist rule layout. (The analysis of the booleans did not match what the dialog
-  writes, see above. Everything else that has been checked against iTunes output has.)
+  constant list header bytes and the playlist rule layout. The analysis of the booleans did not match what the dialog
+  writes: it said iTunes builds one as "is 1" or "is 0" with a positive sign, but that is one function for building
+  rules. In a playlist that iTunes wrote, false is a rule that "is" a number and true is the same rule negated, with
+  the number 1 for Ticked and 0 for Purchased and Has Artwork (see `BooleanStorage`). Everything else from the analysis
+  that has been checked against iTunes output has matched.
 - **Not in our tables, and not understood:**
   - **Operators:** iTunes' code also uses operator bytes `0x20` (for Rating) and `0x80` (for Disc Number). Our
     `Operator` doesn't have them. Every operator the dialog offers for a rating is one we have, so `0x20` is not
@@ -181,8 +179,7 @@ a copy of the live file) and compare. Name them starting with "TEST".
 1. Numbers: Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. For Size,
    Duration and Sample Rate use a value that shows what unit it is stored in. For Disc Number try every
    operator the dialog offers, since iTunes' code uses an operator we don't have (`0x80`). Rating is done.
-2. Booleans: Purchased and Has Artwork (true and false). Ticked is done, and was the opposite of what was expected, so
-   these two need checking.
+2. (Done: Ticked, Purchased and Has Artwork, true and false, are checked against iTunes output.)
 3. Lists: Kind, Love, Cloud Status, and Location with "is not". Also a Media Kind other than the ones we have.
 4. (Done: "Playlist is X" and "is not" are checked against iTunes output.)
 5. Dates: Date Added, Last Played and Last Skipped with "is" and "is before".
