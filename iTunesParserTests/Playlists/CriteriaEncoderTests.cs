@@ -121,7 +121,7 @@ public class CriteriaEncoderTests
             new IntRule(IntFields.Rating, Operator.Other, Sign.IntPositive, 3, 5))));
 
         var rule = result.Skip(136).ToArray();
-        rule[6].Should().Be(1, "it is a range");
+        rule[6].Should().Be((byte) RuleVariant.Range);
         rule.Skip(56 + 4).Take(4).Should().Equal(0, 0, 0, 60);
         rule.Skip(56 + 28).Take(4).Should().Equal(0, 0, 0, 109);
     }
@@ -283,7 +283,7 @@ public class CriteriaEncoderTests
         var rule = CriteriaEncoder.Encode(And(Rules(new TimeSpanRule(DateFields.LastPlayed, Operator.Other,
             Sign.IntPositive, TimeSpan.FromSeconds(seconds))))).Skip(136).ToArray();
 
-        rule[6].Should().Be(2, "it is an 'in the last'");
+        rule[6].Should().Be((byte) RuleVariant.TimeSpan);
         // the number of units before now, so below 0
         rule.Skip(56 + 8).Take(8).Should().Equal(BitConverter.GetBytes((long) -number).Reverse());
         rule.Skip(56 + 16).Take(8).Should().Equal(BitConverter.GetBytes((long) unit).Reverse());
@@ -348,7 +348,7 @@ public class CriteriaEncoderTests
             new DictionaryRule(DictionaryFields.MediaKind, @operator, Sign.IntPositive, "Music")))).Skip(136).ToArray();
 
         rule.Skip(56 + 4).Take(4).Should().Equal(BitConverter.GetBytes(expected).Reverse());
-        rule[6].Should().Be(@operator == Operator.Other ? (byte) 4 : (byte) 0);
+        rule[6].Should().Be(@operator == Operator.Other ? (byte) RuleVariant.AnyOf : (byte) RuleVariant.None);
     }
 
     [Test]

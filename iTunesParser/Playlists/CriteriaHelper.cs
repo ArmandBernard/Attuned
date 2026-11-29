@@ -18,6 +18,9 @@ public class CriteriaHelper(byte[] criteria)
     const int
         LOGICSIGN = 1; // determine whether the matching rule is positive or negative (e.g., is vs. is not) - Relative offset from FIELD
 
+    const int
+        LOGICVARIANT = 3; // determine whether the rule is about a range, a time span or a list of values - Relative offset from FIELD
+
     const int LOGICRULE = 4; // determine the kind of logic used (is, contains, begins, &c) - Relative offset from FIELD
 
     const int
@@ -53,8 +56,10 @@ public class CriteriaHelper(byte[] criteria)
 
     public Operator GetRule(int offset) => (Operator) criteria[offset + LOGICRULE];
 
+    private RuleVariant GetVariant(int offset) => (RuleVariant) criteria[offset + LOGICVARIANT];
+
     public bool IsRangeField(int offset) =>
-        GetRule(offset) == Operator.Other && criteria[offset + LOGICSIGN + 2] == 1;
+        GetRule(offset) == Operator.Other && GetVariant(offset) == RuleVariant.Range;
 
     public int NumberOfSubExpressions(int offset) => Utils.ByteToInt(criteria.Skip(offset + SUBINT).Take(4));
 
@@ -113,7 +118,7 @@ public class CriteriaHelper(byte[] criteria)
     public DateTime DateB(int offset) => Utils.BytesToDateTime(criteria.Skip(offset + INTA + INTB).Take(4));
 
     public bool IsTimeSpanRule(int offset) =>
-        GetRule(offset) == Operator.Other && criteria[offset + LOGICSIGN + 2] == 2;
+        GetRule(offset) == Operator.Other && GetVariant(offset) == RuleVariant.TimeSpan;
 
     public TimeUnits TimeUnits(int offset) =>
         (TimeUnits) Utils.ByteToInt(criteria.Skip(offset + TIMEMULTIPLE).Take(4));

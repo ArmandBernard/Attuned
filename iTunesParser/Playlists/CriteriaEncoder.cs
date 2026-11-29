@@ -27,7 +27,7 @@ namespace iTunesSmartParser.Playlists;
 ///   0   int             the field being matched, or 0 for a group of rules
 ///   4   byte            the <see cref="Sign"/>: whether the rule is negated and whether it is a string or number rule
 ///   5   byte            always 0
-///   6   byte            1 for a range ("between"), 2 for "in the last", 4 for "any of" a list of values, otherwise 0
+///   6   byte            the <see cref="RuleVariant"/>: 1 for a range, 2 for "in the last", 4 for one of a list of values
 ///   7   byte            the <see cref="Operator"/>
 ///   8   zeros           (44 bytes)
 ///   52  int             the length of the data, in bytes
@@ -58,7 +58,7 @@ public static class CriteriaEncoder
     // offsets in a rule's prefix
     private const int PREFIX_FIELD = 0;
     private const int PREFIX_SIGN = 4;
-    private const int PREFIX_KIND = 6;
+    private const int PREFIX_VARIANT = 6;
     private const int PREFIX_OPERATOR = 7;
     private const int PREFIX_DATA_LENGTH = 52;
 
@@ -68,11 +68,6 @@ public static class CriteriaEncoder
     private const int FROM_UNITS = 16;
     private const int TO_VALUE = 24;
     private const int TO_UNITS = 40; // (the "to date" is at 32, and is always 0)
-
-    // The values of PREFIX_KIND
-    private const byte KIND_RANGE = 1;
-    private const byte KIND_TIME_SPAN = 2;
-    private const byte KIND_ANY_OF = 4;
 
     /// <summary>
     /// iTunes marks the "from value" and the "to value" of an "in the last" rule as not being used by filling them with
@@ -291,7 +286,7 @@ public static class CriteriaEncoder
 
         if (isRange)
         {
-            bytes[PREFIX_KIND] = KIND_RANGE;
+            bytes[PREFIX_VARIANT] = (byte) RuleVariant.Range;
         }
 
         WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, from);
@@ -316,7 +311,7 @@ public static class CriteriaEncoder
 
         if (isRange)
         {
-            bytes[PREFIX_KIND] = KIND_RANGE;
+            bytes[PREFIX_VARIANT] = (byte) RuleVariant.Range;
         }
 
         WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, from);
@@ -340,7 +335,7 @@ public static class CriteriaEncoder
 
         var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
 
-        bytes[PREFIX_KIND] = KIND_TIME_SPAN;
+        bytes[PREFIX_VARIANT] = (byte) RuleVariant.TimeSpan;
 
         WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, UNUSED_VALUE);
         // "in the last" a number of units is a date that many units before now
@@ -392,7 +387,7 @@ public static class CriteriaEncoder
         // "Other" means the value is one of a list: iTunes uses it for the playlists that are built in
         if (rule.Operator == Operator.Other)
         {
-            bytes[PREFIX_KIND] = KIND_ANY_OF;
+            bytes[PREFIX_VARIANT] = (byte) RuleVariant.AnyOf;
         }
 
         var value = LookUpValue(rule);
