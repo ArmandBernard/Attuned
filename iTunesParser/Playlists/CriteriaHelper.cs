@@ -31,14 +31,14 @@ public class CriteriaHelper(byte[] criteria)
     #region logic properties
 
     /// <summary>
-    /// Whether any of the rules at the top need to match, rather than all of them
+    /// Whether all of the rules at the top need to match, or any of them
     /// </summary>
-    public bool LogicIsOr => ListIsOr(0);
+    public ConjunctionType LogicType => ListType(0);
 
     /// <summary>
-    /// Whether any of the rules in a group need to match, rather than all of them
+    /// Whether all of the rules in a group need to match, or any of them
     /// </summary>
-    public bool SubLogicIsOr(int offset) => ListIsOr(NestedListOffset(offset));
+    public ConjunctionType SubLogicType(int offset) => ListType(NestedListOffset(offset));
 
     public Sign GetSign(int offset) => (Sign) criteria[offset + PREFIX_SIGN];
 
@@ -59,7 +59,7 @@ public class CriteriaHelper(byte[] criteria)
     /// </summary>
     public static int PostSubExpressionOffset(int offset) => NestedListOffset(offset) + HEADER_LENGTH;
 
-    private bool ListIsOr(int listOffset) => ReadInt(listOffset + HEADER_CONJUNCTION) == 1;
+    private ConjunctionType ListType(int listOffset) => (ConjunctionType) ReadInt(listOffset + HEADER_CONJUNCTION);
 
     /// <summary>
     /// The list of rules that a group has in its data

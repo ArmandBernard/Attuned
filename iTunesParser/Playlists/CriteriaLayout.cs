@@ -1,3 +1,4 @@
+using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Logic;
 
 namespace iTunesSmartParser.Playlists;
@@ -13,7 +14,7 @@ namespace iTunesSmartParser.Playlists;
 ///   0   "SLst"
 ///   4   00 01 00 01     (never varies)
 ///   8   int             the number of rules (a group counts as one rule)
-///   12  int             0 if all of the rules must match, 1 if any of them can
+///   12  int             the <see cref="ConjunctionType"/>: 0 if all of the rules must match, 1 if any of them can
 ///   16  zeros           (120 bytes)
 /// </code>
 ///

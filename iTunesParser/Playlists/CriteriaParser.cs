@@ -20,7 +20,7 @@ public static class CriteriaParser
         var offset = CriteriaHelper.StartingOffset;
 
         // is it an "or" (any) or "and" (all) general statement?
-        var mainConjunction = new Conjunction(Type: criteriaHelper.LogicIsOr ? ConjunctionType.Or : ConjunctionType.And,
+        var mainConjunction = new Conjunction(Type: criteriaHelper.LogicType,
             SubConjunctions: new List<Conjunction>(), Rules: new List<IRule>());
 
         var subStack = new Stack<StackItem>();
@@ -147,10 +147,7 @@ public static class CriteriaParser
                 // determine the number of subexpressions in the current statement
                 var numberOfSubExpressions = criteriaHelper.NumberOfSubExpressions(offset);
 
-                var subExpressionConjunctionType =
-                    criteriaHelper.SubLogicIsOr(offset) ? ConjunctionType.Or : ConjunctionType.And;
-
-                var childConjunction = new Conjunction(Type: subExpressionConjunctionType,
+                var childConjunction = new Conjunction(Type: criteriaHelper.SubLogicType(offset),
                     SubConjunctions: new List<Conjunction>(), Rules: new List<IRule>());
 
                 currentConjunction.SubConjunctions.Add(childConjunction);

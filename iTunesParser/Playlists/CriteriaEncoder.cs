@@ -73,7 +73,7 @@ public static class CriteriaEncoder
         list[5] = 1;
         list[7] = 1;
         WriteInt(list, HEADER_RULE_COUNT, children.Count);
-        WriteInt(list, HEADER_CONJUNCTION, conjunction.Type == ConjunctionType.Or ? 1 : 0);
+        WriteInt(list, HEADER_CONJUNCTION, (int) conjunction.Type);
 
         var offset = HEADER_LENGTH;
         foreach (var child in children)
