@@ -41,6 +41,8 @@ public class CriteriaHelper(byte[] criteria)
 
     private RuleVariant GetVariant(int offset) => (RuleVariant) criteria[offset + PREFIX_VARIANT];
 
+    public bool IsListField(int offset) => GetVariant(offset) == RuleVariant.AnyOf;
+
     public bool IsRangeField(int offset) =>
         GetRule(offset) == Operator.Other && GetVariant(offset) == RuleVariant.Range;
 

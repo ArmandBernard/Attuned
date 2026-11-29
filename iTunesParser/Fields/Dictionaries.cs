@@ -55,6 +55,17 @@ public static class Dictionaries
         {0x07, "Duplicate"}
     };
 
+    // Media kinds that a rule stores as one of a list of values, even when it is "is". Podcast and iTunes Extras are
+    // in a playlist that iTunes wrote. iTunes U is from reading iTunes' code, which also has a kind 0x8000 for this that
+    // has no name.
+    private static readonly int[] _mediaKindsStoredAsList = [0x04, 0x10000, 0x200000];
+
+    /// <summary>
+    /// Whether iTunes stores a rule that is "is" the value as one of a list of values, which it does for some media kinds
+    /// </summary>
+    public static bool IsStoredAsList(DictionaryFields field, int number) =>
+        field == DictionaryFields.MediaKind && _mediaKindsStoredAsList.Contains(number);
+
     /// <summary>
     /// The values that a rule about the given field can be, by number
     /// </summary>

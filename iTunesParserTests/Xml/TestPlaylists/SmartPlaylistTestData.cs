@@ -102,11 +102,12 @@ public static partial class SmartPlaylistTestData
     /// <summary>
     /// A rule that has numbers (68 bytes of data), with a "from" and a "to" value. The units are 1.
     /// </summary>
-    public static byte[] NumberRule(byte field, byte sign, byte @operator, long from, long to)
+    public static byte[] NumberRule(byte field, byte sign, byte @operator, long from, long to, byte variant = 0)
     {
         var rule = new byte[56 + 68];
         rule[3] = field;
         rule[4] = sign;
+        rule[6] = variant;
         rule[7] = @operator;
         BinaryPrimitives.WriteInt32BigEndian(rule.AsSpan(52), 68);
         BinaryPrimitives.WriteInt64BigEndian(rule.AsSpan(56), from);

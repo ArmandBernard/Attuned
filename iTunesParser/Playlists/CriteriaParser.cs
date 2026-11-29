@@ -114,10 +114,17 @@ public static class CriteriaParser
             }
             else if (Enum.IsDefined(typeof(DictionaryFields), field))
             {
-                var dictionary = Dictionaries.For((DictionaryFields) field);
-                
-                rule = new DictionaryRule(Field: (DictionaryFields) field, Operator: logicRule, Sign: logicSign,
-                    Value: dictionary[criteriaHelper.IntA(offset)]);
+                var dictionaryField = (DictionaryFields) field;
+                var number = criteriaHelper.IntA(offset);
+
+                // iTunes stores "is" for some media kinds as one of a list, which is the same to a person
+                var dictionaryOperator = logicRule == Operator.Other && criteriaHelper.IsListField(offset) &&
+                                         Dictionaries.IsStoredAsList(dictionaryField, number)
+                    ? Operator.Is
+                    : logicRule;
+
+                rule = new DictionaryRule(Field: dictionaryField, Operator: dictionaryOperator, Sign: logicSign,
+                    Value: Dictionaries.For(dictionaryField)[number]);
 
                 offset = CriteriaHelper.PostFixedLengthFieldOffset(offset);
             }

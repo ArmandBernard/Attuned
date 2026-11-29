@@ -234,7 +234,7 @@ public class CriteriaEncoderTests
         var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestMediaKind"));
 
         // Made with "all media" chosen, which has no group of media kind rules of its own. It has a rule for every kind
-        // that the dialog offers, and Podcast and iTunes Extras are stored as one of a list.
+        // that the dialog offers. Podcast and iTunes Extras are stored as one of a list, and are read as "is".
         var conjunction = CriteriaParser.Parse(criteria);
 
         conjunction.SubConjunctions.Should().BeEmpty();
@@ -244,10 +244,10 @@ public class CriteriaEncoderTests
             new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Music Video"),
             new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Movie"),
             new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "TV Show"),
-            new DictionaryRule(DictionaryFields.MediaKind, Operator.Other, Sign.IntPositive, "Podcast"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Podcast"),
             new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Audiobook"),
             new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Voice Memo"),
-            new DictionaryRule(DictionaryFields.MediaKind, Operator.Other, Sign.IntPositive, "iTunes Extras"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "iTunes Extras"),
             new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Home Video"),
         }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
     }
@@ -433,6 +433,46 @@ public class CriteriaEncoderTests
     [TestCase(DictionaryFields.iCloudStatus, "Matched", Operator.Is)]
     public void Encode_GivenAValueFromAList_ReadsBackTheSame(DictionaryFields field, string value, Operator @operator) =>
         AssertRoundTrips(And(Rules(new DictionaryRule(field, @operator, Sign.IntPositive, value))));
+
+    // Podcast and iTunes Extras are in a playlist that iTunes wrote, iTunes U is from reading iTunes' code
+    [TestCase("Podcast", 0x4)]
+    [TestCase("iTunes Extras", 0x10000)]
+    [TestCase("iTunes U", 0x200000)]
+    public void Encode_GivenIsForSomeMediaKinds_StoresOneOfAList(string kind, int number)
+    {
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, kind)))));
+
+        rule.Operator.Should().Be(Operator.Other);
+        rule.Variant.Should().Be(RuleVariant.AnyOf);
+        rule.FromValue.Should().Be(number);
+    }
+
+    [TestCase("Music")]
+    [TestCase("Movie")]
+    [TestCase("Home Video")]
+    public void Encode_GivenIsForOtherMediaKinds_StoresIs(string kind)
+    {
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, kind)))));
+
+        rule.Operator.Should().Be(Operator.Is);
+        rule.Variant.Should().Be(RuleVariant.None);
+    }
+
+    [Test]
+    public void Parse_GivenAMediaKindStoredAsOneOfAList_ReadsIt_AsIsOnlyForTheKindsThatAreStoredThatWay()
+    {
+        var criteria = SmartPlaylistTestData.ListOfRules(2, false,
+            SmartPlaylistTestData.NumberRule(0x3c, 0, 0, 4, 4, variant: 4), // Podcast
+            SmartPlaylistTestData.NumberRule(0x3c, 2, 0, 0x208004, 0x208004, variant: 4)); // Undesired Music
+
+        CriteriaParser.Parse(criteria).Rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Podcast"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Other, Sign.IntNegative, "Undesired Music"),
+        }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
+    }
 
     [TestCase(Operator.Is, 0x01)]
     [TestCase(Operator.Other, 0x1021B1)]

@@ -297,15 +297,18 @@ public static class CriteriaEncoder
 
     private static byte[] EncodeDictionary(DictionaryRule rule)
     {
-        var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
+        var value = LookUpValue(rule);
 
-        // "Other" means the value is one of a list: iTunes uses it for the playlists that are built in
-        if (rule.Operator == Operator.Other)
+        // "Other" means the value is one of a list: iTunes uses it for the playlists that are built in, and for "is" some
+        // media kinds
+        var isList = rule.Operator == Operator.Other || Dictionaries.IsStoredAsList(rule.Field, value);
+
+        var bytes = NewFixedRule((int) rule.Field, rule.Sign, isList ? Operator.Other : rule.Operator);
+
+        if (isList)
         {
             bytes[PREFIX_VARIANT] = (byte) RuleVariant.AnyOf;
         }
-
-        var value = LookUpValue(rule);
 
         WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, value);
         WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, value);
