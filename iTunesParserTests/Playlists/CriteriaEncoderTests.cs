@@ -233,12 +233,22 @@ public class CriteriaEncoderTests
     {
         var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestMediaKind"));
 
-        var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
+        // Made with "all media" chosen, which has no group of media kind rules of its own. It has a rule for every kind
+        // that the dialog offers, and Podcast and iTunes Extras are stored as one of a list.
+        var conjunction = CriteriaParser.Parse(criteria);
 
-        rules.Should().BeEquivalentTo(new IRule[]
+        conjunction.SubConjunctions.Should().BeEmpty();
+        conjunction.Rules.Should().BeEquivalentTo(new IRule[]
         {
             new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Music"),
-            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntNegative, "Music Video"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Music Video"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Movie"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "TV Show"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Other, Sign.IntPositive, "Podcast"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Audiobook"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Voice Memo"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Other, Sign.IntPositive, "iTunes Extras"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Home Video"),
         }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
     }
 
