@@ -54,4 +54,16 @@ public static class Dictionaries
         {0x05, "Local Only"},
         {0x07, "Duplicate"}
     };
+
+    /// <summary>
+    /// The values that a rule about the given field can be, by number
+    /// </summary>
+    public static Dictionary<int, string> For(DictionaryFields field) => field switch
+    {
+        DictionaryFields.Love => Love,
+        DictionaryFields.MediaKind => Media,
+        DictionaryFields.Location => Location,
+        DictionaryFields.iCloudStatus => iCloudStatus,
+        _ => throw new ArgumentOutOfRangeException(nameof(field), field, "Unknown field.")
+    };
 }

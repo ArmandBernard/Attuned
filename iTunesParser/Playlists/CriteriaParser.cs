@@ -114,15 +114,7 @@ public static class CriteriaParser
             }
             else if (Enum.IsDefined(typeof(DictionaryFields), field))
             {
-                var dictionary = (DictionaryFields) field switch
-                {
-                    DictionaryFields.Love => Dictionaries.Love,
-                    DictionaryFields.MediaKind => Dictionaries.Media,
-                    DictionaryFields.Location => Dictionaries.Location,
-                    DictionaryFields.iCloudStatus => Dictionaries.iCloudStatus,
-                    _ => throw new ArgumentOutOfRangeException(
-                        $"DictionaryField not recognized: ${(DictionaryFields) field}")
-                };
+                var dictionary = Dictionaries.For((DictionaryFields) field);
                 
                 rule = new DictionaryRule(Field: (DictionaryFields) field, Operator: logicRule, Sign: logicSign,
                     Value: dictionary[criteriaHelper.IntA(offset)]);

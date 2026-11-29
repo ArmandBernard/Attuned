@@ -400,16 +400,7 @@ public static class CriteriaEncoder
     /// </summary>
     private static int LookUpValue(DictionaryRule rule)
     {
-        var dictionary = rule.Field switch
-        {
-            DictionaryFields.Love => Dictionaries.Love,
-            DictionaryFields.MediaKind => Dictionaries.Media,
-            DictionaryFields.Location => Dictionaries.Location,
-            DictionaryFields.iCloudStatus => Dictionaries.iCloudStatus,
-            _ => throw new ArgumentOutOfRangeException(nameof(rule), rule.Field, "Unknown field.")
-        };
-
-        var matches = dictionary.Where(x => x.Value == rule.Value).Select(x => x.Key).ToList();
+        var matches = Dictionaries.For(rule.Field).Where(x => x.Value == rule.Value).Select(x => x.Key).ToList();
 
         if (matches.Count == 0)
         {
