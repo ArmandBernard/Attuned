@@ -12,8 +12,6 @@ public class InfoWriterTests
     // a byte that no known setting is at, filled with something that isn't what any setting would write
     private const byte UNKNOWN = 0xAB;
 
-    private static readonly int[] _limitOffsets = [2, 3, 7, 8, 9, 10, 11, 12, 13];
-
     private static byte[] InfoOf(string playlistXml) => SmartPlaylistTestData.Blobs(playlistXml).Info;
 
     private static SmartPlaylistInformation ParseInfo(byte[] info)
@@ -54,8 +52,8 @@ public class InfoWriterTests
 
         var result = InfoWriter.Encode(ParseInfo(info));
 
-        // iTunes sets byte 21 in about a third of playlists. See InfoWriter.
-        ChangedOffsets(info, result).Should().BeSubsetOf([21]);
+        // iTunes sets a byte in about a third of playlists. See InfoWriter.
+        ChangedOffsets(info, result).Should().BeSubsetOf([EncodedInfo.UNEXPLAINED_OFFSET]);
     }
 
     [Test]
@@ -82,7 +80,7 @@ public class InfoWriterTests
         var result = InfoWriter.SetLimit(original,
             new Limit(true, LimitUnits.GB, 7, true, SelectionMethods.RecentlyAdded, false));
 
-        ChangedOffsets(original, result).Should().BeSubsetOf(_limitOffsets);
+        ChangedOffsets(original, result).Should().BeSubsetOf(EncodedInfo.LimitOffsets);
     }
 
     [Test]
@@ -97,8 +95,9 @@ public class InfoWriterTests
 
     [Test]
     public void SetLimit_StoresTheAmountAsFourBigEndianBytes() =>
-        InfoWriter.SetLimit(InfoWriter.NewInfo(), new Limit(true, LimitUnits.Items, 2000, false, SelectionMethods.Random, true))
-            .Skip(8).Take(4).Should().Equal(0, 0, 0x07, 0xD0);
+        new EncodedInfo(InfoWriter.SetLimit(InfoWriter.NewInfo(),
+                new Limit(true, LimitUnits.Items, 2000, false, SelectionMethods.Random, true)))
+            .Amount.Should().Be(2000);
 
     [TestCase(LimitUnits.Minutes, 1)]
     [TestCase(LimitUnits.MB, 2)]
@@ -106,14 +105,16 @@ public class InfoWriterTests
     [TestCase(LimitUnits.Hours, 4)]
     [TestCase(LimitUnits.GB, 5)]
     public void SetLimit_StoresTheUnits(LimitUnits units, byte expected) =>
-        InfoWriter.SetLimit(InfoWriter.NewInfo(), new Limit(true, units, 1, false, SelectionMethods.Random, true))[3]
-            .Should().Be(expected);
+        new EncodedInfo(InfoWriter.SetLimit(InfoWriter.NewInfo(),
+                new Limit(true, units, 1, false, SelectionMethods.Random, true)))
+            .Units.Should().Be(expected);
 
-    [TestCase(true, 0)]
-    [TestCase(false, 1)]
-    public void SetLimit_StoresMostAsZeroAndLeastAsOne(bool descending, byte expected) =>
-        InfoWriter.SetLimit(InfoWriter.NewInfo(), new Limit(true, LimitUnits.Items, 1, false, SelectionMethods.Name, descending))[13]
-            .Should().Be(expected);
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public void SetLimit_StoresWhetherTheMostOrTheLeastIsTaken(bool descending, bool takesLeast) =>
+        new EncodedInfo(InfoWriter.SetLimit(InfoWriter.NewInfo(),
+                new Limit(true, LimitUnits.Items, 1, false, SelectionMethods.Name, descending)))
+            .TakesLeast.Should().Be(takesLeast);
 
     // what is wrong with a limit is tested in LimitValidatorTests
     [Test]
@@ -133,8 +134,8 @@ public class InfoWriterTests
 
         var result = InfoWriter.SetLiveUpdating(original, live);
 
-        ChangedOffsets(original, result).Should().BeSubsetOf([0]);
-        result[0].Should().Be(live ? (byte) 1 : (byte) 0);
+        ChangedOffsets(original, result).Should().BeSubsetOf(EncodedInfo.LiveUpdatingOffsets);
+        new EncodedInfo(result).LiveUpdating.Should().Be(live);
     }
 
     [TestCase(true)]
@@ -145,8 +146,8 @@ public class InfoWriterTests
 
         var result = InfoWriter.SetMatching(original, matching);
 
-        ChangedOffsets(original, result).Should().BeSubsetOf([1]);
-        result[1].Should().Be(matching ? (byte) 1 : (byte) 0);
+        ChangedOffsets(original, result).Should().BeSubsetOf(EncodedInfo.MatchingOffsets);
+        new EncodedInfo(result).Matching.Should().Be(matching);
     }
 
     [Test]
@@ -158,9 +159,11 @@ public class InfoWriterTests
             new Limit(true, LimitUnits.Items, 25, true, SelectionMethods.Genre, false),
             new Conjunction(ConjunctionType.Or, [], []), true));
 
-        ChangedOffsets(original, result).Should().BeSubsetOf([0, 1, .. _limitOffsets]);
-        result[19].Should().Be(UNKNOWN);
-        result[21].Should().Be(UNKNOWN);
+        ChangedOffsets(original, result).Should().BeSubsetOf(
+            [.. EncodedInfo.LiveUpdatingOffsets, .. EncodedInfo.MatchingOffsets, .. EncodedInfo.LimitOffsets]);
+        var info = new EncodedInfo(result);
+        info.AlwaysSeven.Should().Be(UNKNOWN);
+        info.Unexplained.Should().Be(UNKNOWN);
     }
 
     [Test]
@@ -193,6 +196,6 @@ public class InfoWriterTests
 
         info.Should().HaveCount(112);
         info.Select((value, index) => (value, index)).Where(x => x.value != 0).Should()
-            .BeEquivalentTo([(value: (byte) 7, index: 19)]);
+            .BeEquivalentTo([(value: (byte) 7, index: EncodedInfo.ALWAYS_SEVEN_OFFSET)]);
     }
 }

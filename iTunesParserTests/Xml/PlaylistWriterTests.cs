@@ -185,16 +185,16 @@ public class PlaylistWriterTests
     public void ApplyPatch_Limit_KeepsTheBytesOfTheInfoThatAreNotUnderstood()
     {
         // iTunes set a byte of this playlist's info that nothing is known about.
-        Blob(FIVE_STARS, "Smart Info")[21].Should().Be(1);
+        new EncodedInfo(Blob(FIVE_STARS, "Smart Info")).Unexplained.Should().Be(1);
 
         _writer.ApplyPatch(_doc, FIVE_STARS, new PlaylistPatch
         {
             Limit = new Limit(true, LimitUnits.Items, 10, false, SelectionMethods.Random, true), LiveUpdating = false
         });
 
-        var info = Blob(FIVE_STARS, "Smart Info");
-        info[21].Should().Be(1);
-        info[19].Should().Be(7);
+        var info = new EncodedInfo(Blob(FIVE_STARS, "Smart Info"));
+        info.Unexplained.Should().Be(1);
+        info.AlwaysSeven.Should().Be(7);
     }
 
     [Test]
