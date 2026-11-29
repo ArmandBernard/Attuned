@@ -294,6 +294,7 @@ export enum StringFieldsDto {
 	Show = "Show",
 	SortAlbum = "SortAlbum",
 	SortAlbumArtist = "SortAlbumArtist",
+	SortArtist = "SortArtist",
 	SortComposer = "SortComposer",
 	SortName = "SortName",
 	SortShow = "SortShow",

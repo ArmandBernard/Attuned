@@ -16,6 +16,7 @@ public enum StringFields
     Show = 0x3e,
     SortAlbum = 0x4f,
     SortAlbumArtist = 0x51,
+    SortArtist = 0x50,
     SortComposer = 0x52,
     SortName = 0x4e,
     SortShow = 0x53,

@@ -65,6 +65,7 @@ public static class FieldConverter
         StringFields.Show => StringFieldsDto.Show,
         StringFields.SortAlbum => StringFieldsDto.SortAlbum,
         StringFields.SortAlbumArtist => StringFieldsDto.SortAlbumArtist,
+        StringFields.SortArtist => StringFieldsDto.SortArtist,
         StringFields.SortComposer => StringFieldsDto.SortComposer,
         StringFields.SortName => StringFieldsDto.SortName,
         StringFields.SortShow => StringFieldsDto.SortShow,

@@ -19,6 +19,7 @@ public enum StringFieldsDto
     Show,
     SortAlbum,
     SortAlbumArtist,
+    SortArtist,
     SortComposer,
     SortName,
     SortShow,

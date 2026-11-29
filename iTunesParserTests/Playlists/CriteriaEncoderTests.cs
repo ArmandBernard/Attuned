@@ -109,6 +109,19 @@ public class CriteriaEncoderTests
         }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
     }
 
+    [Test]
+    public void Parse_GivenARuleAboutSortArtist_ReadsIt()
+    {
+        // 0x50 is the only string field that iTunes has between the other fields that are for sorting
+        var criteria = SmartPlaylistTestData.ListOfRules(1, false,
+            SmartPlaylistTestData.StringRule(field: 0x50, sign: 1, @operator: 2, "Beatles"));
+
+        CriteriaParser.Parse(criteria).Rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new StringRule(StringFields.SortArtist, Operator.Contains, Sign.StringPositive, "Beatles")
+        }, options => options.IncludingAllRuntimeProperties());
+    }
+
     [TestCase(Operator.Is)]
     [TestCase(Operator.Contains)]
     [TestCase(Operator.Starts)]
