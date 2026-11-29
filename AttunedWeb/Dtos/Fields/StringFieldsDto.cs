@@ -15,6 +15,7 @@ public enum StringFieldsDto
     Genre,
     Grouping,
     Kind,
+    MovementName,
     Name,
     Show,
     SortAlbum,
@@ -24,4 +25,5 @@ public enum StringFieldsDto
     SortName,
     SortShow,
     VideoRating,
+    Work,
 }

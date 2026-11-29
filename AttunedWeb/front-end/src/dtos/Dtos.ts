@@ -128,7 +128,7 @@ export interface PlaylistRuleDto
 export interface RatingRuleDto
 {
 	RuleType: "Rating";
-	Field: "Rating";
+	Field: "Rating" | "AlbumRating";
 	Operator: OperatorDto;
 	Sign: SignDto;
 	ValueA: Rating;
@@ -258,7 +258,8 @@ export enum DictionaryFieldsDto {
 	MediaKind = "MediaKind",
 	Location = "Location",
 	iCloudStatus = "iCloudStatus",
-	Love = "Love"
+	Love = "Love",
+	AlbumLove = "AlbumLove"
 }
 export enum IntFieldsDto {
 	Bpm = "Bpm",
@@ -267,12 +268,14 @@ export enum IntFieldsDto {
 	DiskNumber = "DiskNumber",
 	Plays = "Plays",
 	Rating = "Rating",
+	AlbumRating = "AlbumRating",
 	Podcast = "Podcast",
 	SampleRate = "SampleRate",
 	Season = "Season",
 	Size = "Size",
 	Skips = "Skips",
 	Duration = "Duration",
+	MovementNumber = "MovementNumber",
 	TrackNumber = "TrackNumber",
 	Year = "Year"
 }
@@ -290,6 +293,7 @@ export enum StringFieldsDto {
 	Genre = "Genre",
 	Grouping = "Grouping",
 	Kind = "Kind",
+	MovementName = "MovementName",
 	Name = "Name",
 	Show = "Show",
 	SortAlbum = "SortAlbum",
@@ -298,7 +302,8 @@ export enum StringFieldsDto {
 	SortComposer = "SortComposer",
 	SortName = "SortName",
 	SortShow = "SortShow",
-	VideoRating = "VideoRating"
+	VideoRating = "VideoRating",
+	Work = "Work"
 }
 export interface ConjunctionDto
 {

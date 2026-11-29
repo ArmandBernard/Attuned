@@ -10,7 +10,9 @@ public record RatingRuleDto : IRuleDto
     [TsProperty(Type = $"\"{nameof(RuleType.Rating)}\"")]
     public RuleType RuleType => RuleType.Rating;
 
-    [TsProperty(Type = "\"Rating\"")] public string Field => "Rating";
+    // The rating of a track, or of its album
+    [TsProperty(Type = "\"Rating\" | \"AlbumRating\"")]
+    public required string Field { get; init; }
 
     public required OperatorDto Operator { get; init; }
     public required SignDto Sign { get; init; }

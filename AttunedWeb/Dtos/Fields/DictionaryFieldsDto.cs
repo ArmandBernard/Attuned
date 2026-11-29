@@ -9,5 +9,6 @@ public enum DictionaryFieldsDto
     Location,
     // ReSharper disable once InconsistentNaming
     iCloudStatus,
-    Love
+    Love,
+    AlbumLove
 }

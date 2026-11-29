@@ -11,12 +11,14 @@ public enum IntFieldsDto
     DiskNumber,
     Plays,
     Rating,
+    AlbumRating,
     Podcast,
     SampleRate,
     Season,
     Size,
     Skips,
     Duration,
+    MovementNumber,
     TrackNumber,
     Year
 }
