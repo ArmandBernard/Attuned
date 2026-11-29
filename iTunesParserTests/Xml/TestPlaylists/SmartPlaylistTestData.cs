@@ -45,6 +45,8 @@ public static partial class SmartPlaylistTestData
         yield return new TestCaseData(Load("TestDates")).SetArgDisplayNames("dates");
         yield return new TestCaseData(Load("TestRatings")).SetArgDisplayNames("ratings");
         yield return new TestCaseData(Load("TestStructure")).SetArgDisplayNames("structure");
+        yield return new TestCaseData(Load("TestPlaylistIs")).SetArgDisplayNames("playlist is");
+        yield return new TestCaseData(Load("TestMediaKind")).SetArgDisplayNames("media kind");
     }
 
     public static string Load(string name) =>

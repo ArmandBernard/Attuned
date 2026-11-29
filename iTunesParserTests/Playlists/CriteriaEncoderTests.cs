@@ -170,12 +170,44 @@ public class CriteriaEncoderTests
 
         var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
 
+        // every operator that the dialog has for a rating: is (no stars), is not, greater than, less than, and in the range
         rules.Should().BeEquivalentTo(new IRule[]
         {
-            new IntRule(IntFields.Rating, Operator.Other, Sign.IntPositive, 5, 5),
+            new IntRule(IntFields.Rating, Operator.Other, Sign.IntPositive, 0, 0),
             new IntRule(IntFields.Rating, Operator.Other, Sign.IntNegative, 1, 1),
             new IntRule(IntFields.Rating, Operator.Greater, Sign.IntPositive, 1, null),
             new IntRule(IntFields.Rating, Operator.Less, Sign.IntPositive, 5, null),
+            new IntRule(IntFields.Rating, Operator.Other, Sign.IntPositive, 1, 5),
+        }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
+    }
+
+    [Test]
+    public void Parse_GivenTheRulesAboutPlaylistsITunesMakes_ReadsThem()
+    {
+        var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestPlaylistIs"));
+
+        var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
+
+        // "is not" the playlist with all of the downloaded music, then "is" two others
+        rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntNegative, "A4B3C2A30C16DE3A"),
+            new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, "4C6FF7456A9154C3"),
+            new PlaylistRule(PlaylistFields.PlaylistPersistentId, Operator.Is, Sign.IntPositive, "8ACA2FF55D61EB2F"),
+        }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
+    }
+
+    [Test]
+    public void Parse_GivenTheMediaKindRulesITunesMakes_ReadsThem()
+    {
+        var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestMediaKind"));
+
+        var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
+
+        rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntPositive, "Music"),
+            new DictionaryRule(DictionaryFields.MediaKind, Operator.Is, Sign.IntNegative, "Music Video"),
         }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
     }
 
