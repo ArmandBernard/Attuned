@@ -198,6 +198,37 @@ public class CriteriaEncoderTests
     }
 
     [Test]
+    public void Parse_GivenTheRulesOnTheFieldsThatWereMissing_ReadsThem()
+    {
+        var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestMissingFields"));
+
+        var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
+
+        // Album Love is Loved, Album Rating is 5 stars, Movement Name and Work contain nothing, Movement Number is 1
+        rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new DictionaryRule(DictionaryFields.AlbumLove, Operator.Is, Sign.IntPositive, "Loved"),
+            new IntRule(IntFields.AlbumRating, Operator.Other, Sign.IntPositive, 5, 5),
+            new StringRule(StringFields.MovementName, Operator.Contains, Sign.StringPositive, ""),
+            new IntRule(IntFields.MovementNumber, Operator.Is, Sign.IntPositive, 1, null),
+            new StringRule(StringFields.Work, Operator.Contains, Sign.StringPositive, ""),
+        }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
+    }
+
+    [TestCase(Operator.Greater, 29)]
+    [TestCase(Operator.Less, 20)]
+    public void Encode_GivenAnAlbumRating_StoresStarsLikeARating(Operator @operator, int expected) =>
+        OnlyRule(CriteriaEncoder.Encode(And(Rules(
+                new IntRule(IntFields.AlbumRating, @operator, Sign.IntPositive, 1, null)))))
+            .FromValue.Should().Be(expected);
+
+    [Test]
+    public void Encode_GivenAMovementNumber_IsNotScaledLikeARating() =>
+        OnlyRule(CriteriaEncoder.Encode(And(Rules(
+                new IntRule(IntFields.MovementNumber, Operator.Is, Sign.IntPositive, 3, null)))))
+            .FromValue.Should().Be(3);
+
+    [Test]
     public void Parse_GivenTheMediaKindRulesITunesMakes_ReadsThem()
     {
         var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestMediaKind"));

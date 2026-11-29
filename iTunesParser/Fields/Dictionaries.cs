@@ -61,6 +61,8 @@ public static class Dictionaries
     public static Dictionary<int, string> For(DictionaryFields field) => field switch
     {
         DictionaryFields.Love => Love,
+        // the rule that was made in iTunes for Album Love chose "Loved", which is 2 here as well
+        DictionaryFields.AlbumLove => Love,
         DictionaryFields.MediaKind => Media,
         DictionaryFields.Location => Location,
         DictionaryFields.iCloudStatus => iCloudStatus,

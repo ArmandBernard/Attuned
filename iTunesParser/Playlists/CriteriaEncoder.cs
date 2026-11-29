@@ -201,7 +201,7 @@ public static class CriteriaEncoder
         var from = rule.ValueA;
         var to = isRange ? rule.ValueB!.Value : from;
 
-        if (rule.Field == IntFields.Rating)
+        if (RatingScale.Applies(rule.Field))
         {
             // Each number of stars is a band of the numbers that are stored. A range covers from the start of the
             // first band to the end of the last. "Greater than" has to be above the whole band, but "less than" is

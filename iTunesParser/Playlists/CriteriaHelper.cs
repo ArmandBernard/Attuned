@@ -99,7 +99,7 @@ public class CriteriaHelper(byte[] criteria)
         var rawValue = Utils.ByteToInt(NumberBytes(offset, numberOffset));
 
         // ratings field requires special attention as it gives weird numbers like 109 for 5 stars
-        if ((IntFields) Field(offset) == IntFields.Rating)
+        if (RatingScale.Applies((IntFields) Field(offset)))
         {
             return RatingScale.ToStars(rawValue);
         }

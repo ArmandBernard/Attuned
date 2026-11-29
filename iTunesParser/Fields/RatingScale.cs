@@ -11,6 +11,11 @@ public static class RatingScale
     private const int LAST_AFTER_FIRST = 9;
 
     /// <summary>
+    /// Whether a rule about the field is about a number of stars, which are stored in this way
+    /// </summary>
+    public static bool Applies(IntFields field) => field is IntFields.Rating or IntFields.AlbumRating;
+
+    /// <summary>
     /// The number of stars that a stored rating counts as
     /// </summary>
     public static int ToStars(int stored) => stored / PER_STAR;
