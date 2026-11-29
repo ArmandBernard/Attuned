@@ -396,31 +396,54 @@ public class CriteriaEncoderTests
     public void Encode_GivenABoolean_ReadsBackTheSame(BoolFields field, Sign sign) =>
         AssertRoundTrips(And(Rules(new BooleanRule(field, Operator.Is, sign))));
 
-    [TestCase(Sign.IntPositive, 1)]
-    [TestCase(Sign.IntNegative, 0)]
-    public void Encode_GivenABoolean_StoresIsOneOrIsZeroWithoutNegating(Sign sign, long value)
+    [Test]
+    public void Parse_GivenTheTickedRulesITunesMakes_ReadsThem()
+    {
+        var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestTicked"));
+
+        // made in iTunes as "Ticked is false" and then "Ticked is true". Both are stored as "is 1", and true is the one
+        // that is negated.
+        CriteriaParser.Parse(criteria).Rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new BooleanRule(BoolFields.Checked, Operator.Is, Sign.IntNegative),
+            new BooleanRule(BoolFields.Checked, Operator.Is, Sign.IntPositive),
+        }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
+    }
+
+    [TestCase(Sign.IntPositive, Sign.IntNegative)] // true is the negated rule
+    [TestCase(Sign.IntNegative, Sign.IntPositive)] // false is "is 1"
+    public void Encode_GivenTicked_StoresTrueAsNegatedIsOne(Sign sign, Sign storedSign)
     {
         var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(new BooleanRule(BoolFields.Checked, Operator.Is, sign)))));
 
         rule.Operator.Should().Be(Operator.Is);
-        rule.Sign.Should().Be(Sign.IntPositive);
-        rule.FromValue.Should().Be(value);
-        rule.ToValue.Should().Be(value);
+        rule.Sign.Should().Be(storedSign);
+        rule.FromValue.Should().Be(1);
+        rule.ToValue.Should().Be(1);
     }
 
-    // The value, then the sign that it is stored with, then what it is read as.
-    [TestCase(1, 0, Sign.IntPositive)] // how iTunes stores true
-    [TestCase(0, 0, Sign.IntNegative)] // how iTunes stores false
-    [TestCase(1, 2, Sign.IntNegative)] // a rule that says it is not true
-    [TestCase(0, 2, Sign.IntPositive)] // a rule that says it is not false
+    // These fields have not been checked against iTunes, and are taken to be the other way round to Ticked.
+    [TestCase(BoolFields.HasArtwork, Sign.IntPositive, Sign.IntPositive)]
+    [TestCase(BoolFields.HasArtwork, Sign.IntNegative, Sign.IntNegative)]
+    [TestCase(BoolFields.Purchased, Sign.IntPositive, Sign.IntPositive)]
+    [TestCase(BoolFields.Purchased, Sign.IntNegative, Sign.IntNegative)]
+    public void Encode_GivenOtherBooleans_StoresTrueAsIsOne(BoolFields field, Sign sign, Sign storedSign) =>
+        OnlyRule(CriteriaEncoder.Encode(And(Rules(new BooleanRule(field, Operator.Is, sign))))).Sign
+            .Should().Be(storedSign);
+
+    // The value, then the sign that it is stored with, then what it is read as, for a field that isn't Ticked.
+    [TestCase(1, 0, Sign.IntPositive)]
+    [TestCase(1, 2, Sign.IntNegative)]
+    [TestCase(0, 0, Sign.IntNegative)] // a rule that "is" 0, which iTunes' code can make
+    [TestCase(0, 2, Sign.IntPositive)]
     public void Parse_GivenABoolean_ReadsItFromTheValueAndTheSign(long value, byte sign, Sign expected)
     {
         var criteria = SmartPlaylistTestData.ListOfRules(1, false,
-            SmartPlaylistTestData.NumberRule(0x1d, sign, 1, value, value));
+            SmartPlaylistTestData.NumberRule(0x25, sign, 1, value, value));
 
         CriteriaParser.Parse(criteria).Rules.Should().BeEquivalentTo(new IRule[]
         {
-            new BooleanRule(BoolFields.Checked, Operator.Is, expected)
+            new BooleanRule(BoolFields.HasArtwork, Operator.Is, expected)
         }, options => options.IncludingAllRuntimeProperties());
     }
 
