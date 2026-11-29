@@ -71,14 +71,6 @@ public static class CriteriaEncoder
     /// </summary>
     private const long UNUSED_VALUE = 0x2dae2dae2dae2daeL;
 
-    /// <summary>
-    /// iTunes stores a rating as 20 for each star, and any number up to 9 more is the same number of stars. So "up to
-    /// 5 stars" is stored as up to 109, and "greater than 1 star" is stored as greater than 29.
-    /// </summary>
-    private const int RATING_STAR = 20;
-
-    private const int RATING_STAR_RANGE_END = 9;
-
     private static readonly TimeUnits[] _timeUnitsLargestFirst = [TimeUnits.Months, TimeUnits.Weeks, TimeUnits.Days];
 
     /// <summary>
@@ -270,12 +262,15 @@ public static class CriteriaEncoder
 
         if (rule.Field == IntFields.Rating)
         {
-            // "up to 5 stars" and "greater than 1 star" both mean from after the last of the stars, so they
-            // are the end of the stars' range. "less than 5 stars" is below the start of them.
-            var endOfStars = rule.Operator is Operator.Greater ? RATING_STAR_RANGE_END : 0;
-
-            from = ToRating(from) + endOfStars;
-            to = ToRating(to) + (isRange ? RATING_STAR_RANGE_END : endOfStars);
+            // Each number of stars is a band of the numbers that are stored. A range covers from the start of the
+            // first band to the end of the last. "Greater than" has to be above the whole band, but "less than" is
+            // below the start of it.
+            (from, to) = rule.Operator switch
+            {
+                Operator.Other => (RatingScale.FirstStored(from), RatingScale.LastStored(to)),
+                Operator.Greater => (RatingScale.LastStored(from), RatingScale.LastStored(from)),
+                _ => (RatingScale.FirstStored(from), RatingScale.FirstStored(from))
+            };
         }
 
         var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
@@ -289,8 +284,6 @@ public static class CriteriaEncoder
         WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, to);
 
         return bytes;
-
-        static long ToRating(long stars) => stars * RATING_STAR;
     }
 
     private static byte[] EncodeDate(DateRule rule)

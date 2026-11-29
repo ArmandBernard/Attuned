@@ -100,10 +100,10 @@ public class CriteriaHelper(byte[] criteria)
     {
         var rawValue = Utils.ByteToInt(criteria.Skip(offset + valueOffset).Take(4));
         
-        // ratings field requires special attention as it gives weird numbers like 109 for 100%
+        // ratings field requires special attention as it gives weird numbers like 109 for 5 stars
         if ((IntFields) Field(offset) == IntFields.Rating)
         {
-            return rawValue / 20;
+            return RatingScale.ToStars(rawValue);
         }
         
         return rawValue;
