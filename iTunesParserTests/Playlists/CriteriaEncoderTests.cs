@@ -19,6 +19,8 @@ public class CriteriaEncoderTests
 
     private static IList<IRule> Rules(params IRule[] rules) => rules;
 
+    private static EncodedRule OnlyRule(byte[] criteria) => new EncodedCriteria(criteria).Rules.Single();
+
     private static void AssertRoundTrips(Conjunction conjunction) =>
         CriteriaParser.Parse(CriteriaEncoder.Encode(conjunction)).Should()
             .BeEquivalentTo(conjunction, options => options.IncludingAllRuntimeProperties());
@@ -54,14 +56,16 @@ public class CriteriaEncoderTests
         var result = CriteriaEncoder.Encode(And(Rules(),
             Or(Rules(new StringRule(StringFields.Genre, Operator.Is, Sign.StringPositive, "Jazz")))));
 
-        // header, then a group rule (56 bytes) which contains a list of its own (a header and a rule of 56 + 8 bytes)
-        const int ruleLength = 56 + 2 * 4;
-        result.Should().HaveCount(136 + 56 + 136 + ruleLength);
-        // the group says how many bytes its list has
-        result.AsSpan(136 + 52, 4).ToArray().Should().Equal(0, 0, 0, 136 + ruleLength);
-        // and the list in it is any, with one rule
-        result[136 + 56 + 11].Should().Be(1);
-        result[136 + 56 + 15].Should().Be(1);
+        var criteria = new EncodedCriteria(result);
+        criteria.Length.Should().Be(result.Length, "everything in the bytes is a rule");
+
+        // the group is a rule that has a list of its own, and says how many bytes the list has
+        var group = criteria.Rules.Should().ContainSingle().Which;
+        group.Field.Should().Be(0);
+        group.DataLength.Should().Be(group.List.Length);
+        // the list in it is any, with one rule
+        group.List.Type.Should().Be(ConjunctionType.Or);
+        group.List.Rules.Should().ContainSingle();
     }
 
     #endregion
@@ -83,8 +87,10 @@ public class CriteriaEncoderTests
         var result = CriteriaEncoder.Encode(And(Rules(
             new StringRule(StringFields.Artist, Operator.Is, Sign.StringPositive, "日本"))));
 
-        // 日 is U+65E5, 本 is U+672C. The number of bytes comes before them.
-        result.Skip(136 + 52).Should().Equal(0, 0, 0, 4, 0x65, 0xE5, 0x67, 0x2C);
+        // 日 is U+65E5, 本 is U+672C
+        var rule = OnlyRule(result);
+        rule.DataLength.Should().Be(4);
+        rule.Data.Should().Equal(0x65, 0xE5, 0x67, 0x2C);
     }
 
     [Test]
@@ -121,27 +127,27 @@ public class CriteriaEncoderTests
         var result = CriteriaEncoder.Encode(And(Rules(
             new IntRule(IntFields.Rating, Operator.Other, Sign.IntPositive, 3, 5))));
 
-        var rule = result.Skip(136).ToArray();
-        rule[6].Should().Be((byte) RuleVariant.Range);
-        rule.Skip(56 + 4).Take(4).Should().Equal(0, 0, 0, 60);
-        rule.Skip(56 + 28).Take(4).Should().Equal(0, 0, 0, 109);
+        var rule = OnlyRule(result);
+        rule.Variant.Should().Be(RuleVariant.Range);
+        rule.FromValue.Should().Be(60);
+        rule.ToValue.Should().Be(109);
     }
 
     [Test]
     public void Encode_GivenNoRating_StoresTheRangeFromZeroToNine() =>
         // it is how iTunes stores "not rated"
-        CriteriaEncoder.Encode(And(Rules(new IntRule(IntFields.Rating, Operator.Other, Sign.IntPositive, 0, 0))))
-            .Skip(136 + 56 + 28).Take(4).Should().Equal(0, 0, 0, 9);
+        OnlyRule(CriteriaEncoder.Encode(And(Rules(
+            new IntRule(IntFields.Rating, Operator.Other, Sign.IntPositive, 0, 0))))).ToValue.Should().Be(9);
 
     [TestCase(Operator.Greater, 29)] // above all of the 1 star ratings, as iTunes does
     [TestCase(Operator.Less, 20)] // below all of the 1 star ratings
-    public void Encode_GivenARatingGreaterOrLessThan_StoresWhereTheStarsBegin(Operator @operator, byte expected)
+    public void Encode_GivenARatingGreaterOrLessThan_StoresWhereTheStarsBegin(Operator @operator, int expected)
     {
-        var rule = CriteriaEncoder.Encode(And(Rules(
-            new IntRule(IntFields.Rating, @operator, Sign.IntPositive, 1, null)))).Skip(136).ToArray();
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(
+            new IntRule(IntFields.Rating, @operator, Sign.IntPositive, 1, null)))));
 
-        rule.Skip(56 + 4).Take(4).Should().Equal(0, 0, 0, expected);
-        rule.Skip(56 + 28).Take(4).Should().Equal(0, 0, 0, expected);
+        rule.FromValue.Should().Be(expected);
+        rule.ToValue.Should().Be(expected);
     }
 
     [Test]
@@ -183,12 +189,12 @@ public class CriteriaEncoderTests
     [Test]
     public void Encode_GivenAnIntRuleThatIsNotARange_StoresTheValueAsBothEnds()
     {
-        var rule = CriteriaEncoder.Encode(And(Rules(
-            new IntRule(IntFields.Plays, Operator.Greater, Sign.IntPositive, 25, null)))).Skip(136).ToArray();
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(
+            new IntRule(IntFields.Plays, Operator.Greater, Sign.IntPositive, 25, null)))));
 
-        rule[7].Should().Be(0x10);
-        rule.Skip(56).Take(8).Should().Equal(0, 0, 0, 0, 0, 0, 0, 25);
-        rule.Skip(56 + 24).Take(8).Should().Equal(0, 0, 0, 0, 0, 0, 0, 25);
+        rule.Operator.Should().Be(Operator.Greater);
+        rule.FromValue.Should().Be(25);
+        rule.ToValue.Should().Be(25);
     }
 
     [TestCase(Operator.Is, null)]
@@ -216,10 +222,10 @@ public class CriteriaEncoderTests
     public void Encode_GivenADate_StoresSecondsSince1904()
     {
         // 1 Jan 2020 is 3,660,681,600 seconds after 1 Jan 1904
-        var rule = CriteriaEncoder.Encode(And(Rules(new DateRule(DateFields.DateModified, Operator.Greater,
-            Sign.IntPositive, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc), null)))).Skip(136).ToArray();
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(new DateRule(DateFields.DateModified, Operator.Greater,
+            Sign.IntPositive, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc), null)))));
 
-        rule.Skip(56 + 4).Take(4).Should().Equal(BitConverter.GetBytes(3660681600u).Reverse());
+        rule.FromValue.Should().Be(3660681600);
     }
 
     [Test]
@@ -229,7 +235,7 @@ public class CriteriaEncoderTests
         var criteria = CriteriaEncoder.Encode(And(Rules(new DateRule(DateFields.DateAdded, Operator.Less,
             Sign.IntPositive, new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc), null))));
 
-        criteria.Skip(136 + 56 + 4).Take(4).Should().Equal(BitConverter.GetBytes(2082844800u).Reverse());
+        OnlyRule(criteria).FromValue.Should().Be(2082844800);
         ((DateRule) CriteriaParser.Parse(criteria).Rules.Single()).ValueA.Should()
             .Be(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc));
     }
@@ -263,24 +269,25 @@ public class CriteriaEncoderTests
     [TestCase(10, TimeUnits.Days, 10 * 86400)]
     public void Encode_GivenATimeSpan_StoresANumberOfTheLargestUnitThatFits(int number, TimeUnits unit, int seconds)
     {
-        var rule = CriteriaEncoder.Encode(And(Rules(new TimeSpanRule(DateFields.LastPlayed, Operator.Other,
-            Sign.IntPositive, TimeSpan.FromSeconds(seconds))))).Skip(136).ToArray();
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(new TimeSpanRule(DateFields.LastPlayed, Operator.Other,
+            Sign.IntPositive, TimeSpan.FromSeconds(seconds))))));
 
-        rule[6].Should().Be((byte) RuleVariant.TimeSpan);
+        rule.Variant.Should().Be(RuleVariant.TimeSpan);
         // the number of units before now, so below 0
-        rule.Skip(56 + 8).Take(8).Should().Equal(BitConverter.GetBytes((long) -number).Reverse());
-        rule.Skip(56 + 16).Take(8).Should().Equal(BitConverter.GetBytes((long) unit).Reverse());
+        rule.FromDate.Should().Be(-number);
+        // and how many seconds long a unit is
+        rule.FromUnits.Should().Be((long) unit);
     }
 
     [Test]
     public void Encode_GivenATimeSpan_FillsTheUnusedValuesTheWayITunesDoes()
     {
-        var rule = CriteriaEncoder.Encode(And(Rules(new TimeSpanRule(DateFields.DateAdded, Operator.Other,
-            Sign.IntPositive, TimeSpan.FromDays(7))))).Skip(136).ToArray();
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(new TimeSpanRule(DateFields.DateAdded, Operator.Other,
+            Sign.IntPositive, TimeSpan.FromDays(7))))));
 
-        var unused = new byte[] {0x2d, 0xae, 0x2d, 0xae, 0x2d, 0xae, 0x2d, 0xae};
-        rule.Skip(56).Take(8).Should().Equal(unused);
-        rule.Skip(56 + 24).Take(8).Should().Equal(unused);
+        const long unused = 0x2dae2dae2dae2dae;
+        rule.FromValue.Should().Be(unused);
+        rule.ToValue.Should().Be(unused);
     }
 
     [TestCase(1)]
@@ -318,11 +325,11 @@ public class CriteriaEncoderTests
     public void Encode_GivenMusic_UsesTheNumberThatTheKindOfRuleUses(Operator @operator, int expected)
     {
         // the playlist with all music, and a playlist that has been chosen to have music, say "Music" differently
-        var rule = CriteriaEncoder.Encode(And(Rules(
-            new DictionaryRule(DictionaryFields.MediaKind, @operator, Sign.IntPositive, "Music")))).Skip(136).ToArray();
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(
+            new DictionaryRule(DictionaryFields.MediaKind, @operator, Sign.IntPositive, "Music")))));
 
-        rule.Skip(56 + 4).Take(4).Should().Equal(BitConverter.GetBytes(expected).Reverse());
-        rule[6].Should().Be(@operator == Operator.Other ? (byte) RuleVariant.AnyOf : (byte) RuleVariant.None);
+        rule.FromValue.Should().Be(expected);
+        rule.Variant.Should().Be(@operator == Operator.Other ? RuleVariant.AnyOf : RuleVariant.None);
     }
 
     #endregion
@@ -348,7 +355,7 @@ public class CriteriaEncoderTests
 
         var result = CriteriaEncoder.Encode(And(Rules(rule), group));
 
-        result[136 + 3].Should().Be((byte) IntFields.Year);
+        new EncodedCriteria(result).Rules[0].Field.Should().Be((int) IntFields.Year);
     }
 
     private static readonly Conjunction _group =
@@ -362,8 +369,8 @@ public class CriteriaEncoderTests
     /// </summary>
     private static byte[] GroupThenRule()
     {
-        var group = CriteriaEncoder.Encode(And(Rules(), _group)).Skip(136).ToArray();
-        var rule = CriteriaEncoder.Encode(And(Rules(_rule))).Skip(136).ToArray();
+        var group = OnlyRule(CriteriaEncoder.Encode(And(Rules(), _group))).Bytes;
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(_rule)))).Bytes;
 
         return SmartPlaylistTestData.ListOfRules(2, false, group, rule);
     }
@@ -396,7 +403,7 @@ public class CriteriaEncoderTests
 
         var result = CriteriaEncoder.Encode(edited, existing);
 
-        result[136 + 3].Should().Be(0, "the group is still first");
+        new EncodedCriteria(result).Rules[0].Field.Should().Be(0, "the group is still first");
         CriteriaParser.Parse(result).Should().BeEquivalentTo(edited, o => o.IncludingAllRuntimeProperties());
     }
 

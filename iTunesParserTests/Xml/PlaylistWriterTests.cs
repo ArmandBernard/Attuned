@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using iTunesParserTests.Playlists;
 using iTunesParserTests.Xml.TestPlaylists;
 using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Limits;
@@ -281,8 +282,8 @@ public class PlaylistWriterTests
 
         // a group before a rule, which isn't how the encoder writes new rules
         var groupThenRule = SmartPlaylistTestData.ListOfRules(2, false,
-            CriteriaEncoder.Encode(new Conjunction(ConjunctionType.And, [group], [])).Skip(136).ToArray(),
-            CriteriaEncoder.Encode(new Conjunction(ConjunctionType.And, [], [rule])).Skip(136).ToArray());
+            new EncodedCriteria(CriteriaEncoder.Encode(new Conjunction(ConjunctionType.And, [group], []))).Rules.Single().Bytes,
+            new EncodedCriteria(CriteriaEncoder.Encode(new Conjunction(ConjunctionType.And, [], [rule]))).Rules.Single().Bytes);
 
         var doc = SmartPlaylistTestData.Library($"""
             <dict>
