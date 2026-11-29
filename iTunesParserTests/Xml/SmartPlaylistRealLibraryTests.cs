@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using iTunesSmartParser.Data;
 using iTunesSmartParser.Playlists;
+using iTunesSmartParser.Validation;
 using iTunesSmartParser.Xml;
 
 namespace iTunesParserTests.Xml;
@@ -76,6 +77,17 @@ public class SmartPlaylistRealLibraryTests
             .Select(x => x.Name);
 
         different.Should().BeEmpty();
+    }
+
+    [Test]
+    public void Criteria_ThatITunesWrote_HasNothingTheValidatorObjectsTo()
+    {
+        var rejected = _playlists
+            .Where(x => x.Parsed.RuleConjunction != null)
+            .Where(x => ConjunctionValidator.Validate(x.Parsed.RuleConjunction!).Count > 0)
+            .Select(x => x.Name);
+
+        rejected.Should().BeEmpty();
     }
 
     [Test]

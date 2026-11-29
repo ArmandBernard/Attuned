@@ -37,16 +37,21 @@ public static class Utils
     /// <summary>
     /// The inverse of <see cref="BytesToDateTime"/>.
     /// </summary>
-    public static uint DateTimeToMacSeconds(DateTime dateTime)
-    {
-        var seconds = Math.Floor((dateTime.ToUniversalTime() - _macEpoch).TotalSeconds);
-
-        if (seconds is < 0 or > uint.MaxValue)
-        {
-            throw new ArgumentOutOfRangeException(nameof(dateTime), dateTime,
+    public static uint DateTimeToMacSeconds(DateTime dateTime) =>
+        TryDateTimeToMacSeconds(dateTime, out var seconds)
+            ? seconds
+            : throw new ArgumentOutOfRangeException(nameof(dateTime), dateTime,
                 "Smart playlist dates must be between 1904 and 2040.");
-        }
 
-        return (uint) seconds;
+    /// <summary>
+    /// Like <see cref="DateTimeToMacSeconds"/>, but says if the date can't be stored instead of throwing
+    /// </summary>
+    public static bool TryDateTimeToMacSeconds(DateTime dateTime, out uint seconds)
+    {
+        var wholeSeconds = Math.Floor((dateTime.ToUniversalTime() - _macEpoch).TotalSeconds);
+
+        seconds = wholeSeconds is < 0 or > uint.MaxValue ? 0 : (uint) wholeSeconds;
+
+        return wholeSeconds is >= 0 and <= uint.MaxValue;
     }
 }
