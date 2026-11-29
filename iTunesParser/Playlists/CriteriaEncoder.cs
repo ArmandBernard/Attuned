@@ -271,13 +271,14 @@ public static class CriteriaEncoder
 
     private static byte[] EncodeBoolean(BooleanRule rule)
     {
-        // iTunes stores true and false as a rule that "is" 1, negated or not (see BooleanStorage)
-        var isOne = (rule.Sign == Sign.IntPositive) != BooleanStorage.TrueIsNegated(rule.Field);
+        // iTunes stores false as a rule that "is" the field's number, and true as the same rule negated
+        var bytes = NewFixedRule((int) rule.Field, rule.Sign == Sign.IntPositive ? Sign.IntNegative : Sign.IntPositive,
+            Operator.Is);
 
-        var bytes = NewFixedRule((int) rule.Field, isOne ? Sign.IntPositive : Sign.IntNegative, Operator.Is);
+        var value = BooleanStorage.StoredValue(rule.Field);
 
-        WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, 1);
-        WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, 1);
+        WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, value);
+        WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, value);
 
         return bytes;
     }

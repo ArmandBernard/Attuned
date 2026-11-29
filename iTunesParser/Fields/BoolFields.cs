@@ -8,15 +8,14 @@ public enum BoolFields
 }
 
 /// <summary>
-/// How a rule about a boolean field is stored. iTunes stores "is true" and "is false" both as a rule that "is" 1, and says
-/// which it is by whether the rule is negated.
+/// How a rule about a boolean field is stored. In a playlist that iTunes wrote, "is false" is the rule that "is" a number,
+/// and "is true" is the same rule negated. The number depends on the field.
 /// </summary>
 public static class BooleanStorage
 {
     /// <summary>
-    /// Whether the rule iTunes stores for "is true" is the one that is negated. It is for Ticked, which is stored as a
-    /// rule about the track not being ticked. This is the case in a playlist that iTunes wrote. It is not known for the
-    /// other fields, so they are taken to be stored the other way round.
+    /// The number that the rule is about: 1 for Ticked, and 0 for Purchased and Has Artwork. Ticked is the field that is
+    /// the other way round to the others, as it is stored as a rule about the track not being ticked.
     /// </summary>
-    public static bool TrueIsNegated(BoolFields field) => field == BoolFields.Checked;
+    public static long StoredValue(BoolFields field) => field == BoolFields.Checked ? 1 : 0;
 }

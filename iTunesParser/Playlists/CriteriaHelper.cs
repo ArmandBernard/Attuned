@@ -118,14 +118,15 @@ public class CriteriaHelper(byte[] criteria)
     public DateTime DateB(int offset) => Utils.BytesToDateTime(NumberBytes(offset, TO_VALUE));
 
     /// <summary>
-    /// Whether a rule about a boolean field is for it being true. It is stored as a rule that "is" 1, which can be negated,
-    /// and see <see cref="BooleanStorage"/> for which of those is true. A rule that "is" 0 is read as the opposite.
+    /// Whether a rule about a boolean field is for it being true. See <see cref="BooleanStorage"/>: it is the rule that
+    /// is not the field's number. A rule about another number is read as being for the opposite.
     /// </summary>
     public bool IsTrueBoolean(int offset)
     {
-        var isOne = (IntA(offset) != 0) != (GetSign(offset) != Sign.IntPositive);
+        var isTheNumber = IntA(offset) == BooleanStorage.StoredValue((BoolFields) Field(offset));
+        var isNegated = GetSign(offset) != Sign.IntPositive;
 
-        return isOne != BooleanStorage.TrueIsNegated((BoolFields) Field(offset));
+        return isTheNumber == isNegated;
     }
 
     public bool IsTimeSpanRule(int offset) =>
