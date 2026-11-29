@@ -34,8 +34,9 @@ iTunes on 2026-11-28):
 - **`Smart Criteria`:** generated from scratch it matches iTunes for every playlist, except that the order of rules and
   groups within one list can differ (see below).
 - Rules that have been checked against iTunes output: strings (is, contains, starts with, ends with, and negated),
-  ratings (range, not, greater than, less than), absolute dates (range and greater than), "in the last N
-  days/weeks/months" (and negated), media kind and location lists, nesting to three levels, all/any.
+  ratings (every operator the dialog offers: is, is not, greater than, less than, in the range), absolute dates (range
+  and greater than), "in the last N days/weeks/months" (and negated), media kind (is and is not) and location lists,
+  playlist rules (is and is not), nesting to three levels, all/any.
 - Editing keeps every `Smart Info` byte that is not understood, so an edit never loses anything iTunes put there.
 
 ## What is NOT proven
@@ -48,8 +49,6 @@ section), which is better than a guess but is not the same as seeing iTunes writ
   Duration or Sample Rate should hold the plain number, but what units the dialog shows for those has not been found.
 - **Booleans:** Checked, Purchased, Has Artwork. From iTunes' code: stored as a positive "is" rule on 1 (true) or 0
   (false), never negated. The parser also reads a negated rule.
-- **Playlist rules** ("playlist is X" and "is not"). From iTunes' code: the persistent id is the number in the rule's
-  data, as both the "from" and the "to" value. The parser used to read it from the padding, which is wrong.
 - **Lists:** Love, iCloud Status. (Media Kind and Location are proven.)
 - **Dates:** "is" and "less than" (only "range" and "greater than" are proven).
 - **Limits:** only the defaults (25 items, random) and "most played" have been compared. iTunes' code confirms the five
@@ -94,9 +93,9 @@ gave the above, and:
 - **Seen and now used:** the group flag (a rule prefix's byte 8 is 1 for a group, now named `PREFIX_GROUP`), the
   constant list header bytes, the booleans, and the playlist rule layout.
 - **Not in our tables, and not understood:**
-  - **Operators:** iTunes also uses operator bytes `0x20` (for Rating) and `0x80` (for Disc Number). Our `Operator`
-    doesn't have them. They are probably "at least" and "at most", but that is a guess. A rating rule that uses one
-    would be read with an operator the validator rejects, so it's worth finding one.
+  - **Operators:** iTunes' code also uses operator bytes `0x20` (for Rating) and `0x80` (for Disc Number). Our
+    `Operator` doesn't have them. Every operator the dialog offers for a rating is one we have, so `0x20` is not
+    something the dialog makes. Disc Number has not been tried.
   - **Variants:** variant `8` is used for some Media Kind rules, and `RuleVariant` doesn't have it.
   - **Fields:** string fields `0x11`, `0x68`, `0x90`, `0x91`, `0x94`, `0x95`, `0x9F`, `0xA0`, and many number
     fields (`0x14`, `0x1A`, `0x1B`, `0x1C`, `0x1E`, `0x20` to `0x22`, `0x24`, `0x2A` to `0x30`, `0x35`,
@@ -113,6 +112,15 @@ gave the above, and:
 The details are in a scratch file (`ituneslook2b/findings.md` in the session's scratchpad), which is not kept in the
 repository because it quotes the code.
 
+### Fields in the dialog
+
+The dialog's field list (49 fields) was compared with our tables. Everything is there except five fields:
+**Album Love, Album Rating, Movement Name, Movement Number and Work**. Their ids are not known. The binary analysis
+found some string and number ids with no names (see above), and these are probably among them, but there is no way to
+tell which is which without a playlist that uses each. The other names differ from ours only in spelling: Ticked is
+`Checked`, Time is `Duration`, Disc Number is `DiskNumber`, Content Rating is probably `VideoRating`. We also have
+`Podcast` (0x39), which the dialog doesn't offer.
+
 ### Known limitation: order of rules and groups
 
 iTunes lets a rule come before or after a group in the same list. `Conjunction` keeps rules and groups in separate lists,
@@ -127,7 +135,7 @@ Run everything that does not need a private library:
 
     dotnet test iTunesParserTests/iTunesParserTests.csproj
 
-(282 tests at the time of writing.)
+(294 tests at the time of writing.)
 
 | File | Covers |
 |---|---|
@@ -161,11 +169,11 @@ Make smart playlists with these rules, then export the library (or save it, as t
 a copy of the live file) and compare. Name them starting with "TEST".
 
 1. Numbers: Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. For Size,
-   Duration and Sample Rate use a value that shows what unit it is stored in. For Rating and Disc Number try every
-   operator the dialog offers, since iTunes' code uses operators we don't have (`0x20`, `0x80`).
+   Duration and Sample Rate use a value that shows what unit it is stored in. For Disc Number try every
+   operator the dialog offers, since iTunes' code uses an operator we don't have (`0x80`). Rating is done.
 2. Booleans: Checked, Purchased, Has Artwork (true and false). This confirms the code-derived layout.
 3. Lists: Kind, Love, Cloud Status, and Location with "is not". Also a Media Kind other than the ones we have.
-4. "Playlist is X" and "Playlist is not X". The layout comes from iTunes' code, and this confirms it.
+4. (Done: "Playlist is X" and "is not" are checked against iTunes output.)
 5. Dates: Date Added, Last Played and Last Skipped with "is" and "is before".
 6. Limits: every unit, every "selected by" option with both most and least variants, "match only checked items", live
    updating off, and a limit with rule matching off.
@@ -173,6 +181,8 @@ a copy of the live file) and compare. Name them starting with "TEST".
 8. A rule with Japanese text in it.
 9. For byte 21: it would settle it to open an old library backup in iTunes (the "Previous iTunes Libraries" or
    CopyTrans backups) and see whether playlists without a Media Kind group get one, with the byte set.
+10. A playlist with a rule on each of Album Love, Album Rating, Movement Name, Movement Number and Work, to get their
+    field ids.
 
 For each one, the quickest check is to add the playlist to the fixtures as an XML file in `Xml/TestPlaylists/` (a
 playlist's `<dict>` up to the end of `Smart Criteria`) and list it in `SmartPlaylistTestData.SmartPlaylists`. That
