@@ -39,33 +39,18 @@ public static class CriteriaEncoder
 
     private static byte[] EncodeList(Conjunction conjunction, ListOrder? existingOrder)
     {
-        var groups = conjunction.SubConjunctions;
-        var rules = conjunction.Rules;
+        // The existing order is only used if the list still has the same number of rules and groups
+        var order = existingOrder != null && existingOrder.Fits(conjunction)
+            ? existingOrder
+            : ListOrder.RulesThenGroups(conjunction);
 
-        // The existing order is only useful if it is of a list that is about the same
-        var keptOrder = existingOrder != null && existingOrder.Matches(groups.Count, rules.Count) ? existingOrder : null;
+        var rules = new Queue<IRule>(conjunction.Rules);
+        var groups = new Queue<Conjunction>(conjunction.SubConjunctions);
 
-        // true for each group, and false for each rule, in the order they are written
-        var order = keptOrder?.IsGroup ??
-                    Enumerable.Repeat(false, rules.Count).Concat(Enumerable.Repeat(true, groups.Count)).ToList();
-
-        var children = new List<byte[]>();
-        var groupIndex = 0;
-        var ruleIndex = 0;
-
-        foreach (var isGroup in order)
-        {
-            if (isGroup)
-            {
-                children.Add(EncodeGroup(groups[groupIndex], keptOrder?.Groups[groupIndex]));
-                groupIndex++;
-            }
-            else
-            {
-                children.Add(EncodeRule(rules[ruleIndex]));
-                ruleIndex++;
-            }
-        }
+        var children = order.Slots.Select(slot => slot is GroupSlot group
+                ? EncodeGroup(groups.Dequeue(), group.Order)
+                : EncodeRule(rules.Dequeue()))
+            .ToList();
 
         var list = new byte[HEADER_LENGTH + children.Sum(x => x.Length)];
 
@@ -100,13 +85,32 @@ public static class CriteriaEncoder
     }
 
     /// <summary>
-    /// The order that the rules and groups in a list are in, and the order in each of the groups in it
+    /// What is in each place in a list, from first to last: a rule or a group
     /// </summary>
-    private record ListOrder(IReadOnlyList<bool> IsGroup, IReadOnlyList<ListOrder> Groups)
+    private record ListOrder(IReadOnlyList<Slot> Slots)
     {
-        public bool Matches(int groupCount, int ruleCount) =>
-            IsGroup.Count(x => x) == groupCount && IsGroup.Count(x => !x) == ruleCount;
+        public static ListOrder RulesThenGroups(Conjunction list) => new(
+        [
+            .. Enumerable.Repeat<Slot>(new RuleSlot(), list.Rules.Count),
+            .. Enumerable.Repeat<Slot>(new GroupSlot(null), list.SubConjunctions.Count)
+        ]);
+
+        /// <summary>
+        /// Whether there is a place for each of the rules and groups in a list, and no more
+        /// </summary>
+        public bool Fits(Conjunction list) =>
+            Slots.OfType<RuleSlot>().Count() == list.Rules.Count &&
+            Slots.OfType<GroupSlot>().Count() == list.SubConjunctions.Count;
     }
+
+    private abstract record Slot;
+
+    private sealed record RuleSlot : Slot;
+
+    /// <summary>
+    /// A place for a group, which has the order of what is in it, if that is known
+    /// </summary>
+    private sealed record GroupSlot(ListOrder? Order) : Slot;
 
     /// <summary>
     /// Find the order in criteria. If the criteria is not as expected, there is no order to keep.
@@ -140,8 +144,7 @@ public static class CriteriaEncoder
         var count = ReadInt(criteria, start + HEADER_RULE_COUNT);
         var offset = start + HEADER_LENGTH;
 
-        var isGroup = new List<bool>();
-        var groups = new List<ListOrder>();
+        var slots = new List<Slot>();
 
         for (var i = 0; i < count; i++)
         {
@@ -153,19 +156,16 @@ public static class CriteriaEncoder
                 throw new FormatException("A rule is longer than the criteria.");
             }
 
-            isGroup.Add(field == 0);
-
-            if (field == 0)
-            {
-                groups.Add(ReadListOrder(criteria, offset + PREFIX_LENGTH, out _));
-            }
+            slots.Add(field == 0
+                ? new GroupSlot(ReadListOrder(criteria, offset + PREFIX_LENGTH, out _))
+                : new RuleSlot());
 
             offset += PREFIX_LENGTH + dataLength;
         }
 
         end = offset;
 
-        return new ListOrder(isGroup, groups);
+        return new ListOrder(slots);
     }
 
     private static byte[] EncodeRule(IRule rule) => rule switch
