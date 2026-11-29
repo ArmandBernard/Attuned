@@ -80,6 +80,14 @@ public class SmartPlaylistRealLibraryTests
     }
 
     [Test]
+    public void Limits_ThatITunesWrote_HaveNothingTheValidatorObjectsTo()
+    {
+        var rejected = _playlists.Where(x => LimitValidator.Validate(x.Parsed.Limit).Count > 0).Select(x => x.Name);
+
+        rejected.Should().BeEmpty();
+    }
+
+    [Test]
     public void Criteria_ThatITunesWrote_HasNothingTheValidatorObjectsTo()
     {
         var rejected = _playlists
