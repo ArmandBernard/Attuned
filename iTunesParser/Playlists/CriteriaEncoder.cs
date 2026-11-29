@@ -272,11 +272,13 @@ public static class CriteriaEncoder
 
     private static byte[] EncodeBoolean(BooleanRule rule)
     {
-        var bytes = NewFixedRule((int) rule.Field, rule.Sign, rule.Operator);
+        // iTunes makes a rule about a boolean as a rule that "is" 1 for true or 0 for false, and doesn't negate it
+        var bytes = NewFixedRule((int) rule.Field, Sign.IntPositive, Operator.Is);
 
-        // The same as an "is 1" rule on a number
-        WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, 1);
-        WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, 1);
+        var value = rule.Sign == Sign.IntPositive ? 1 : 0;
+
+        WriteLong(bytes, PREFIX_LENGTH + FROM_VALUE, value);
+        WriteLong(bytes, PREFIX_LENGTH + TO_VALUE, value);
 
         return bytes;
     }

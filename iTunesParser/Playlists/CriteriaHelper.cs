@@ -115,6 +115,12 @@ public class CriteriaHelper(byte[] criteria)
 
     public DateTime DateB(int offset) => Utils.BytesToDateTime(NumberBytes(offset, TO_VALUE));
 
+    /// <summary>
+    /// Whether a rule about a boolean field is for it being true. iTunes stores it as a rule that "is" 1 or 0, but a rule
+    /// that is negated is also read, as not being the value.
+    /// </summary>
+    public bool IsTrueBoolean(int offset) => (IntA(offset) != 0) != (GetSign(offset) != Sign.IntPositive);
+
     public bool IsTimeSpanRule(int offset) =>
         GetRule(offset) == Operator.Other && GetVariant(offset) == RuleVariant.TimeSpan;
 

@@ -310,6 +310,34 @@ public class CriteriaEncoderTests
     public void Encode_GivenABoolean_ReadsBackTheSame(BoolFields field, Sign sign) =>
         AssertRoundTrips(And(Rules(new BooleanRule(field, Operator.Is, sign))));
 
+    [TestCase(Sign.IntPositive, 1)]
+    [TestCase(Sign.IntNegative, 0)]
+    public void Encode_GivenABoolean_StoresIsOneOrIsZeroWithoutNegating(Sign sign, long value)
+    {
+        var rule = OnlyRule(CriteriaEncoder.Encode(And(Rules(new BooleanRule(BoolFields.Checked, Operator.Is, sign)))));
+
+        rule.Operator.Should().Be(Operator.Is);
+        rule.Sign.Should().Be(Sign.IntPositive);
+        rule.FromValue.Should().Be(value);
+        rule.ToValue.Should().Be(value);
+    }
+
+    // The value, then the sign that it is stored with, then what it is read as.
+    [TestCase(1, 0, Sign.IntPositive)] // how iTunes stores true
+    [TestCase(0, 0, Sign.IntNegative)] // how iTunes stores false
+    [TestCase(1, 2, Sign.IntNegative)] // a rule that says it is not true
+    [TestCase(0, 2, Sign.IntPositive)] // a rule that says it is not false
+    public void Parse_GivenABoolean_ReadsItFromTheValueAndTheSign(long value, byte sign, Sign expected)
+    {
+        var criteria = SmartPlaylistTestData.ListOfRules(1, false,
+            SmartPlaylistTestData.NumberRule(0x1d, sign, 1, value, value));
+
+        CriteriaParser.Parse(criteria).Rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new BooleanRule(BoolFields.Checked, Operator.Is, expected)
+        }, options => options.IncludingAllRuntimeProperties());
+    }
+
     [TestCase(DictionaryFields.MediaKind, "Podcast", Operator.Is)]
     [TestCase(DictionaryFields.MediaKind, "Music Video", Operator.Is)]
     [TestCase(DictionaryFields.MediaKind, "Undesired Music", Operator.Other)]

@@ -107,8 +107,8 @@ public static class CriteriaParser
             else if (Enum.IsDefined(typeof(BoolFields), field))
             {
                 rule = new BooleanRule(Field: (BoolFields) field,
-                    Operator: Operator.Is, // when sign is IntPositive it means true
-                    Sign: logicSign);
+                    Operator: Operator.Is,
+                    Sign: criteriaHelper.IsTrueBoolean(offset) ? Sign.IntPositive : Sign.IntNegative); // positive means true
 
                 offset = CriteriaHelper.PostFixedLengthFieldOffset(offset);
             }
