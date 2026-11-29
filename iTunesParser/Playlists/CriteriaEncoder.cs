@@ -4,67 +4,16 @@ using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Logic;
 using iTunesSmartParser.Data.Rules;
 using iTunesSmartParser.Fields;
+using static iTunesSmartParser.Playlists.CriteriaLayout;
 
 namespace iTunesSmartParser.Playlists;
 
 /// <summary>
 /// Turns a <see cref="Conjunction"/> back into the bytes iTunes stores as a smart playlist's "Smart Criteria". It is the
-/// inverse of <see cref="CriteriaParser"/>.
-///
-/// These rules are inferred from real smart playlists, but there may be gaps.
-///
-/// A list of rules ("SLst") is a 136 byte header followed by its rules, one after another:
-/// <code>
-///   0   "SLst"
-///   4   00 01 00 01     (never varies)
-///   8   int             the number of rules (a group counts as one rule)
-///   12  int             0 if all of the rules must match, 1 if any of them can
-///   16  zeros           (120 bytes)
-/// </code>
-///
-/// A rule is a 56 byte prefix, followed by its data. The prefix is:
-/// <code>
-///   0   int             the field being matched, or 0 for a group of rules
-///   4   byte            the <see cref="Sign"/>: whether the rule is negated and whether it is a string or number rule
-///   5   byte            always 0
-///   6   byte            the <see cref="RuleVariant"/>: 1 for a range, 2 for "in the last", 4 for one of a list of values
-///   7   byte            the <see cref="Operator"/>
-///   8   zeros           (44 bytes)
-///   52  int             the length of the data, in bytes
-/// </code>
-///
-/// A string rule's data is the string in UTF-16, big endian. There is no null at the end.
-///
-/// Every other kind of rule has 68 bytes of data, made of six 8 byte numbers and 20 bytes of zeros. Best to read the
-/// code to figure out the possible combinations.
-///
-/// A group's data is a nested list of rules, so a group is a prefix with a field of 0, followed by a nested "SLst". The
-/// nested list's rules follow its header directly.
+/// inverse of <see cref="CriteriaParser"/>. <see cref="CriteriaLayout"/> describes the bytes.
 /// </summary>
 public static class CriteriaEncoder
 {
-    private const int HEADER_LENGTH = 136;
-    private const int PREFIX_LENGTH = 56;
-    private const int FIXED_DATA_LENGTH = 68;
-
-    // offsets in a header
-    private const int HEADER_RULE_COUNT = 8;
-    private const int HEADER_CONJUNCTION = 12;
-
-    // offsets in a rule's prefix
-    private const int PREFIX_FIELD = 0;
-    private const int PREFIX_SIGN = 4;
-    private const int PREFIX_VARIANT = 6;
-    private const int PREFIX_OPERATOR = 7;
-    private const int PREFIX_DATA_LENGTH = 52;
-
-    // offsets in a rule's 68 bytes of data
-    private const int FROM_VALUE = 0;
-    private const int FROM_DATE = 8;
-    private const int FROM_UNITS = 16;
-    private const int TO_VALUE = 24;
-    private const int TO_UNITS = 40; // (the "to date" is at 32, and is always 0)
-
     /// <summary>
     /// iTunes marks the "from value" and the "to value" of an "in the last" rule as not being used by filling them with
     /// this
@@ -120,7 +69,7 @@ public static class CriteriaEncoder
 
         var list = new byte[HEADER_LENGTH + children.Sum(x => x.Length)];
 
-        "SLst"u8.CopyTo(list);
+        LIST_MAGIC.CopyTo(list);
         list[5] = 1;
         list[7] = 1;
         WriteInt(list, HEADER_RULE_COUNT, children.Count);
@@ -183,7 +132,7 @@ public static class CriteriaEncoder
 
     private static ListOrder ReadListOrder(byte[] criteria, int start, out int end)
     {
-        if (start + HEADER_LENGTH > criteria.Length || !criteria.AsSpan(start, 4).SequenceEqual("SLst"u8))
+        if (start + HEADER_LENGTH > criteria.Length || !criteria.AsSpan(start, 4).SequenceEqual(LIST_MAGIC))
         {
             throw new FormatException("Expected a list of rules.");
         }
