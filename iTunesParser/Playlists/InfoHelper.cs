@@ -2,7 +2,7 @@ using iTunesSmartParser.Data.Limits;
 
 namespace iTunesSmartParser.Playlists;
 
-public class InfoHelper
+public class InfoHelper(byte[] info)
 {
     // INFO OFFSETS
     // Offsets for bytes which...
@@ -19,26 +19,19 @@ public class InfoHelper
     internal const int
         SELECTIONMETHODSIGN = 13; // determine whether certain selection methods are "most" or "least" - Absolute offset
 
-    private byte[] Info { get; }
+    public bool IsLimited => info[LIMITBOOL] == 1;
 
-    public InfoHelper(byte[] info)
-    {
-        Info = info;
-    }
+    public bool OnlyChecked => info[LIMITCHECKED] == 1;
 
-    public bool IsLimited => Info[LIMITBOOL] == 1;
+    public SelectionMethods SortBy => (SelectionMethods) info[SELECTIONMETHOD];
 
-    public bool OnlyChecked => Info[LIMITCHECKED] == 1;
+    public bool SortDescending => info[SELECTIONMETHODSIGN] == 0;
 
-    public SelectionMethods SortBy => (SelectionMethods) Info[SELECTIONMETHOD];
+    public LimitUnits LimitUnits => (LimitUnits) Convert.ToInt32(info[LIMITMETHOD]);
 
-    public bool SortDescending => Info[SELECTIONMETHODSIGN] == 0;
+    public int LimitNumber => Utils.ByteToInt(info.Skip(LIMITINT).Take(4).ToArray());
 
-    public LimitUnits LimitUnits => (LimitUnits) Convert.ToInt32(Info[LIMITMETHOD]);
-
-    public int LimitNumber => Utils.ByteToInt(Info.Skip(LIMITINT).Take(4).ToArray());
-
-    public bool Match => Info[MATCHBOOL] == 1;
+    public bool Match => info[MATCHBOOL] == 1;
     
-    public bool LiveUpdate => Info[LIVEUPDATE] == 1;
+    public bool LiveUpdate => info[LIVEUPDATE] == 1;
 }
