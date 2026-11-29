@@ -76,10 +76,9 @@ public static class CriteriaEncoder
     {
         var list = EncodeList(group, existingOrder);
 
-        // A group is the rule 0, with the usual sign and operator for "is"
+        // A group is the rule 0, with the usual sign and operator for "is", that says that it is a group
         var rule = NewRule(0, list.Length, Sign.IntPositive, Operator.Is);
-        // (in the 44 bytes iTunes leaves empty in every other rule, a group has one byte set)
-        rule[PREFIX_OPERATOR + 1] = 1;
+        rule[PREFIX_GROUP] = 1;
 
         list.CopyTo(rule, PREFIX_LENGTH);
 
