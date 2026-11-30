@@ -7,16 +7,10 @@ namespace iTunesSmartParser.Playlists;
 
 public static class CriteriaParser
 {
-    private class StackItem
+    private class StackItem(int numberOfSubConjunctions, Conjunction conjunction)
     {
-        public int NumberOfSubConjunctions;
-        public readonly Conjunction Conjunction;
-
-        public StackItem(int numberOfSubConjunctions, Conjunction conjunction)
-        {
-            NumberOfSubConjunctions = numberOfSubConjunctions;
-            Conjunction = conjunction;
-        }
+        public int NumberOfSubConjunctions = numberOfSubConjunctions;
+        public readonly Conjunction Conjunction = conjunction;
     }
 
     public static Conjunction Parse(byte[] criteria)
@@ -26,7 +20,7 @@ public static class CriteriaParser
         var offset = CriteriaHelper.StartingOffset;
 
         // is it an "or" (any) or "and" (all) general statement?
-        var mainConjunction = new Conjunction(Type: criteriaHelper.LogicIsOr ? ConjunctionType.Or : ConjunctionType.And,
+        var mainConjunction = new Conjunction(Type: criteriaHelper.LogicType,
             SubConjunctions: new List<Conjunction>(), Rules: new List<IRule>());
 
         var subStack = new Stack<StackItem>();
@@ -113,25 +107,24 @@ public static class CriteriaParser
             else if (Enum.IsDefined(typeof(BoolFields), field))
             {
                 rule = new BooleanRule(Field: (BoolFields) field,
-                    Operator: Operator.Is, // when sign is IntPositive it means true
-                    Sign: logicSign);
+                    Operator: Operator.Is,
+                    Sign: criteriaHelper.IsTrueBoolean(offset) ? Sign.IntPositive : Sign.IntNegative); // positive means true
 
                 offset = CriteriaHelper.PostFixedLengthFieldOffset(offset);
             }
             else if (Enum.IsDefined(typeof(DictionaryFields), field))
             {
-                var dictionary = (DictionaryFields) field switch
-                {
-                    DictionaryFields.Love => Dictionaries.Love,
-                    DictionaryFields.MediaKind => Dictionaries.Media,
-                    DictionaryFields.Location => Dictionaries.Location,
-                    DictionaryFields.iCloudStatus => Dictionaries.iCloudStatus,
-                    _ => throw new ArgumentOutOfRangeException(
-                        $"DictionaryField not recognized: ${(DictionaryFields) field}")
-                };
-                
-                rule = new DictionaryRule(Field: (DictionaryFields) field, Operator: logicRule, Sign: logicSign,
-                    Value: dictionary[criteriaHelper.IntA(offset)]);
+                var dictionaryField = (DictionaryFields) field;
+                var number = (int) criteriaHelper.IntA(offset);
+
+                // iTunes stores "is" for some media kinds as one of a list, which is the same to a person
+                var dictionaryOperator = logicRule == Operator.Other && criteriaHelper.IsListField(offset) &&
+                                         Dictionaries.IsStoredAsList(dictionaryField, number)
+                    ? Operator.Is
+                    : logicRule;
+
+                rule = new DictionaryRule(Field: dictionaryField, Operator: dictionaryOperator, Sign: logicSign,
+                    Value: Dictionaries.For(dictionaryField)[number]);
 
                 offset = CriteriaHelper.PostFixedLengthFieldOffset(offset);
             }
@@ -161,10 +154,7 @@ public static class CriteriaParser
                 // determine the number of subexpressions in the current statement
                 var numberOfSubExpressions = criteriaHelper.NumberOfSubExpressions(offset);
 
-                var subExpressionConjunctionType =
-                    criteriaHelper.SubLogicIsOr(offset) ? ConjunctionType.Or : ConjunctionType.And;
-
-                var childConjunction = new Conjunction(Type: subExpressionConjunctionType,
+                var childConjunction = new Conjunction(Type: criteriaHelper.SubLogicType(offset),
                     SubConjunctions: new List<Conjunction>(), Rules: new List<IRule>());
 
                 currentConjunction.SubConjunctions.Add(childConjunction);

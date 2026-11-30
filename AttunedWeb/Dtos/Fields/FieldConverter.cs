@@ -27,6 +27,7 @@ public static class FieldConverter
         DictionaryFields.Location => DictionaryFieldsDto.Location,
         DictionaryFields.iCloudStatus => DictionaryFieldsDto.iCloudStatus,
         DictionaryFields.Love => DictionaryFieldsDto.Love,
+        DictionaryFields.AlbumLove => DictionaryFieldsDto.AlbumLove,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 
@@ -38,12 +39,14 @@ public static class FieldConverter
         IntFields.DiskNumber => IntFieldsDto.DiskNumber,
         IntFields.Plays => IntFieldsDto.Plays,
         IntFields.Rating => IntFieldsDto.Rating,
+        IntFields.AlbumRating => IntFieldsDto.AlbumRating,
         IntFields.Podcast => IntFieldsDto.Podcast,
         IntFields.SampleRate => IntFieldsDto.SampleRate,
         IntFields.Season => IntFieldsDto.Season,
         IntFields.Size => IntFieldsDto.Size,
         IntFields.Skips => IntFieldsDto.Skips,
         IntFields.Duration => IntFieldsDto.Duration,
+        IntFields.MovementNumber => IntFieldsDto.MovementNumber,
         IntFields.TrackNumber => IntFieldsDto.TrackNumber,
         IntFields.Year => IntFieldsDto.Year,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
@@ -61,14 +64,17 @@ public static class FieldConverter
         StringFields.Genre => StringFieldsDto.Genre,
         StringFields.Grouping => StringFieldsDto.Grouping,
         StringFields.Kind => StringFieldsDto.Kind,
+        StringFields.MovementName => StringFieldsDto.MovementName,
         StringFields.Name => StringFieldsDto.Name,
         StringFields.Show => StringFieldsDto.Show,
         StringFields.SortAlbum => StringFieldsDto.SortAlbum,
         StringFields.SortAlbumArtist => StringFieldsDto.SortAlbumArtist,
+        StringFields.SortArtist => StringFieldsDto.SortArtist,
         StringFields.SortComposer => StringFieldsDto.SortComposer,
         StringFields.SortName => StringFieldsDto.SortName,
         StringFields.SortShow => StringFieldsDto.SortShow,
         StringFields.VideoRating => StringFieldsDto.VideoRating,
+        StringFields.Work => StringFieldsDto.Work,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 }

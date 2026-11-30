@@ -20,9 +20,10 @@ public static class RuleConverters
                 rule.Sign.ToDto(), rule.ValueA, rule.ValueB),
             DictionaryRule rule => new DictionaryRuleDto(rule.Field.ToDto(),
                 rule.Operator.ToDto(), rule.Sign.ToDto(), rule.Value),
-            IntRule rule => rule.Field == IntFields.Rating
+            IntRule rule => RatingScale.Applies(rule.Field)
                 ? new RatingRuleDto
                 {
+                    Field = rule.Field.ToDto().ToString(),
                     Operator = rule.Operator.ToDto(),
                     Sign = rule.Sign.ToDto(),
                     ValueA = rule.ValueA,
