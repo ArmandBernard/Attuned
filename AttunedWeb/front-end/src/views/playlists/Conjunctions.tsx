@@ -63,24 +63,37 @@ export const Conjunctions: FunctionComponent<{
 
   return (
     <div className="flex flex-col gap-2">
-      {conjunction.Rules.length > 0 && conjunction.Type}
-      <div className="flex flex-col gap-2">
-        <ul className="flex flex-col gap-2 py-2">
-          {conjunction.Rules.map((x, i) => (
-            <li
-              key={i}
-              className="ml-8 border p-2 rounded-md border-text-color"
-            >
-              <Rule rule={x} onChange={(rule) => handleChangeRule(rule, i)} />
-            </li>
-          ))}
-        </ul>
-        {editing && canAddRule && (
-          <Button className="ml-8" variant="secondary" onClick={handleAddRule}>
-            Add rule
-          </Button>
-        )}
-      </div>
+      {conjunction.Rules.length > 0 && (
+        <>
+          {conjunction.Type}
+          <div className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2">
+              {conjunction.Rules.map((x, i) => (
+                <li
+                  key={i}
+                  className="ml-8 border p-2 rounded-md border-text-color"
+                >
+                  <Rule
+                    rule={x}
+                    onChange={(rule) => handleChangeRule(rule, i)}
+                  />
+                </li>
+              ))}
+            </ul>
+
+            {editing && canAddRule && (
+              <Button
+                className="ml-8"
+                variant="secondary"
+                onClick={handleAddRule}
+              >
+                Add rule
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+
       <ul className="flex flex-col gap-4">
         {conjunction.SubConjunctions.map((subConjunction, conjunctionIndex) => (
           <li key={conjunctionIndex} className={`${!isRoot ? "ml-8" : ""}`}>
