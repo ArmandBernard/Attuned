@@ -28,6 +28,11 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
 }) => {
   const [editing, setEditing] = useState(false);
 
+  function handleClose() {
+    setEditing(false);
+    onClose();
+  }
+
   return (
     <Dialog
       className="max-sm:w-full sm:max-w-[1000px] sm:w-4/5 bg-background text-text-color m-auto"
@@ -46,7 +51,7 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
               <EditIcon />
             </IconButton>
           )}
-          <IconButton aria-label="Close" title="Close" onClick={onClose}>
+          <IconButton aria-label="Close" title="Close" onClick={handleClose}>
             <CloseIcon />
           </IconButton>
         </div>
