@@ -5,7 +5,7 @@ using static iTunesSmartParser.Xml.PlistDictWriter;
 
 namespace iTunesSmartParser.Xml;
 
-public class PlaylistWriter(IPlaylistParser playlistParser) : IPlaylistWriter
+public class PlaylistListWriter(IPlaylistParser playlistParser) : IPlaylistListWriter
 {
     private const string SMART_INFO_KEY = "Smart Info";
     private const string SMART_CRITERIA_KEY = "Smart Criteria";

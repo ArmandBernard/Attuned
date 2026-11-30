@@ -14,7 +14,7 @@ using iTunesSmartParser.Xml;
 namespace iTunesParserTests.Xml;
 
 [TestFixture]
-public class PlaylistWriterTests
+public class PlaylistListWriterTests
 {
     // 16371 is "5 Stars+", 22432 is "Best of Waveshaper", 22804 is "Most played" (which has its rules turned off)
     // and 5 is a playlist that is not smart.
@@ -28,7 +28,7 @@ public class PlaylistWriterTests
     private static readonly string _mostPlayed = SmartPlaylistTestData.Load("MostPlayed");
 
     private readonly IPlaylistParser _parser = new PlaylistParser();
-    private PlaylistWriter _writer = null!;
+    private PlaylistListWriter _writer = null!;
     private XDocument _doc = null!;
 
     private static XDocument NewDocument() => SmartPlaylistTestData.Library(
@@ -37,7 +37,7 @@ public class PlaylistWriterTests
     [SetUp]
     public void SetUp()
     {
-        _writer = new PlaylistWriter(_parser);
+        _writer = new PlaylistListWriter(_parser);
         _doc = NewDocument();
     }
 
