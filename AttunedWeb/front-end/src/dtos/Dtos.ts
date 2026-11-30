@@ -232,7 +232,7 @@ export enum LocationDto {
 export enum LoveDto {
 	None = "None",
 	Loved = "Loved",
-	Dislike = "Dislike"
+	Disliked = "Disliked"
 }
 export enum MediaDto {
 	Music = "Music",
