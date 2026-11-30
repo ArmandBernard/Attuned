@@ -142,6 +142,7 @@ function ValueEditor({
     case "Dictionary":
       return property === "A" ? (
         <SelectField
+          className="inline"
           value={rule.ValueA}
           options={DICTIONARY_VALUES[rule.Field]}
           onChange={(e) => onChange({ ...rule, ValueA: e.target.value })}
@@ -151,6 +152,7 @@ function ValueEditor({
     case "String":
       return property === "A" ? (
         <TextField
+          className="inline"
           value={rule.ValueA}
           onChange={(e) => onChange({ ...rule, ValueA: e.target.value })}
         />
