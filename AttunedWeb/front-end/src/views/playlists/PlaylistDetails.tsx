@@ -70,6 +70,8 @@ function PlaylistDetailsContents({
 }) {
   const [patchDto, setPatchDto] = useState<PlaylistPatchDto>({});
 
+  const modified = { ...playlist, ...patchDto };
+
   // In the patch, a missing property means "leave it" and null means "clear it"
   const rules =
     patchDto.Rules !== undefined ? patchDto.Rules : playlist.RuleConjunction;
@@ -117,7 +119,7 @@ function PlaylistDetailsContents({
           />
         </div>
       )}
-      <Limits playlist={playlist} />
+      <Limits playlist={modified} onChange={setPatchDto} />
     </div>
   );
 }
