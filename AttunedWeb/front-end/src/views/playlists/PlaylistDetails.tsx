@@ -1,19 +1,8 @@
 import { FunctionComponent, useState } from "react";
 import {
-  BooleanRuleDto,
   ConjunctionTypeDto,
-  DateRuleDto,
-  DictionaryRuleDto,
-  IntRuleDto,
-  OperatorDto,
   PlaylistDetailsDto,
   PlaylistPatchDto,
-  PlaylistRuleDto,
-  RatingRuleDto,
-  SignDto,
-  StringFieldsDto,
-  StringRuleDto,
-  TimeSpanRuleDto,
 } from "@dtos";
 import { Dialog } from "@components/Dialog.tsx";
 import { Limits } from "./Limits.tsx";
@@ -21,8 +10,10 @@ import { Conjunctions } from "./Conjunctions.tsx";
 import CloseIcon from "@components/icons/CloseIcon.tsx";
 import IconButton from "@components/IconButton.tsx";
 import EditIcon from "@components/icons/EditIcon.tsx";
+import { resolveStateAction } from "@utils/resolveStateAction.ts";
 import { EditingContext } from "@utils/EditingContext.ts";
 import { CheckboxField } from "@components/fields/CheckboxField.tsx";
+import { defaultRule } from "@views/playlists/defaultRule.ts";
 
 interface PlaylistDetailsProps {
   playlist: PlaylistDetailsDto;
@@ -67,24 +58,6 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
   );
 };
 
-type RuleDto =
-  | BooleanRuleDto
-  | DateRuleDto
-  | DictionaryRuleDto
-  | IntRuleDto
-  | RatingRuleDto
-  | PlaylistRuleDto
-  | StringRuleDto
-  | TimeSpanRuleDto;
-
-const defaultRule: RuleDto = {
-  RuleType: "String",
-  Field: StringFieldsDto.Artist,
-  Operator: OperatorDto.Contains,
-  Sign: SignDto.Positive,
-  ValueA: "",
-};
-
 function PlaylistDetailsContents({
   playlist,
 }: {
@@ -125,7 +98,18 @@ function PlaylistDetailsContents({
       </label>
       {rules && (
         <div className="border p-2">
-          <Conjunctions conjunction={rules} />
+          <Conjunctions
+            conjunction={rules}
+            onChange={(action) =>
+              setPatchDto((previous) => {
+                const current = previous.Rules ?? playlist.RuleConjunction;
+
+                return current
+                  ? { ...previous, Rules: resolveStateAction(action, current) }
+                  : previous;
+              })
+            }
+          />
         </div>
       )}
       <Limits playlist={playlist} />
