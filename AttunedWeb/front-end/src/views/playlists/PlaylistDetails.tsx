@@ -1,8 +1,19 @@
 import { FunctionComponent, useState } from "react";
 import {
+  BooleanRuleDto,
   ConjunctionTypeDto,
+  DateRuleDto,
+  DictionaryRuleDto,
+  IntRuleDto,
+  OperatorDto,
   PlaylistDetailsDto,
   PlaylistPatchDto,
+  PlaylistRuleDto,
+  RatingRuleDto,
+  SignDto,
+  StringFieldsDto,
+  StringRuleDto,
+  TimeSpanRuleDto,
 } from "@dtos";
 import { Dialog } from "@components/Dialog.tsx";
 import { Limits } from "./Limits.tsx";
@@ -56,6 +67,24 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
   );
 };
 
+type RuleDto =
+  | BooleanRuleDto
+  | DateRuleDto
+  | DictionaryRuleDto
+  | IntRuleDto
+  | RatingRuleDto
+  | PlaylistRuleDto
+  | StringRuleDto
+  | TimeSpanRuleDto;
+
+const defaultRule: RuleDto = {
+  RuleType: "String",
+  Field: StringFieldsDto.Artist,
+  Operator: OperatorDto.Contains,
+  Sign: SignDto.Positive,
+  ValueA: "",
+};
+
 function PlaylistDetailsContents({
   playlist,
 }: {
@@ -78,19 +107,17 @@ function PlaylistDetailsContents({
               delete next.Rules;
 
               if (e.target.checked) {
-                return playlist.RuleConjunction
-                  ? next
-                  : {
-                      ...next,
-                      Rules: {
-                        Type: ConjunctionTypeDto.And,
-                        SubConjunctions: [],
-                        Rules: [],
-                      },
-                    };
+                return {
+                  ...next,
+                  Rules: {
+                    Type: ConjunctionTypeDto.And,
+                    SubConjunctions: [],
+                    Rules: [defaultRule],
+                  },
+                };
               }
 
-              return playlist.RuleConjunction ? { ...next, Rules: null } : next;
+              return { ...next, Rules: null };
             });
           }}
         />{" "}
