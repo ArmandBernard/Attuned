@@ -36,7 +36,9 @@ iTunes on 2026-11-28):
 - Rules that have been checked against iTunes output: strings (is, contains, starts with, ends with, and negated),
   ratings (every operator the dialog offers: is, is not, greater than, less than, in the range), absolute dates (range
   and greater than), "in the last N days/weeks/months" (and negated), media kind (every kind the dialog offers) and
-  location lists, playlist rules (is and is not), booleans (Ticked, Purchased and Has Artwork, true and false), the fields Album Love, Album Rating, Movement
+  location lists, playlist rules (is and is not), booleans (Ticked, Purchased and Has Artwork, true and false), Japanese
+  text in a string (stored as big endian UTF-16), a Disc Number range, "match any" in the group that holds the person's
+  rules, Size in bytes (the dialog's only unit is megabytes, which are 1,048,576 bytes each), the fields Album Love, Album Rating, Movement
   Name, Movement Number and Work, nesting to three levels, all/any.
 - Editing keeps every `Smart Info` byte that is not understood, so an edit never loses anything iTunes put there.
 
@@ -45,9 +47,11 @@ iTunes on 2026-11-28):
 These have not been compared with iTunes output. Some are written from a read of iTunes' own code (see the next
 section), which is better than a guess but is not the same as seeing iTunes write them.
 
-- **Numbers:** Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. Ratings are
-  proven, other integer fields are assumed to be stored the same way. The code builds them unscaled, so a rule on Size,
-  Duration or Sample Rate should hold the plain number, but what units the dialog shows for those has not been found.
+- **Numbers:** Plays, Skips, BPM, Bit Rate, Duration, Year, Track Number, Compilation. Ratings, Size, a Disc Number
+  range and Movement Number are proven, and the others are assumed to be stored the same way. The code builds them
+  unscaled, so a rule on Duration or Sample Rate should hold the plain number, but what units the dialog shows for
+  those has not been checked. Size is in bytes, so 3000 MB is more than 4 bytes hold, which the parser used to get
+  wrong.
 - **Lists:** Love, iCloud Status. (Media Kind and Location are proven.)
 - **Dates:** "is" and "less than" (only "range" and "greater than" are proven).
 - **Limits:** only the defaults (25 items, random) and "most played" have been compared. iTunes' code confirms the five
@@ -55,8 +59,9 @@ section), which is better than a guess but is not the same as seeing iTunes writ
   offsets (bytes 12 and 13), whose meaning the code didn't make clear, and which have never been seen set.
 - **Sort Artist** (field 0x50) was added because iTunes' code has a string field there and it fills the gap among the
   other sort fields. The name is inferred.
-- **Top level "any".** The all/any byte is proven in groups, but every playlist seen has "all" at the top level.
-- Non-Latin text in a rule is tested against hand-built bytes, not against iTunes.
+- **"Any" at the very top of the criteria.** When a kind of media is chosen, the person's rules are in a group inside
+  the top list, which is why "match any" has been seen on that group but the top list has always been "all". It only
+  has the person's rules directly in it when "all media" is chosen. The byte is the same one, so it should work.
 
 ### `Smart Info` byte 21
 
@@ -102,7 +107,8 @@ gave the above, and:
 - **Not in our tables, and not understood:**
   - **Operators:** iTunes' code also uses operator bytes `0x20` (for Rating) and `0x80` (for Disc Number). Our
     `Operator` doesn't have them. Every operator the dialog offers for a rating is one we have, so `0x20` is not
-    something the dialog makes. Disc Number has not been tried.
+    something the dialog makes. A Disc Number range doesn't use `0x80`, and the other Disc Number operators have not
+    been tried.
   - **Variants:** variant `8` is used for some Media Kind rules, and `RuleVariant` doesn't have it.
   - **Fields:** string fields `0x11`, `0x68`, `0x90`, `0x91`, `0x94`, `0x95`, `0x9F`, `0xA0`, and many number
     fields (`0x14`, `0x1A`, `0x1B`, `0x1C`, `0x1E`, `0x20` to `0x22`, `0x24`, `0x2A` to `0x30`, `0x35`,
@@ -113,7 +119,7 @@ gave the above, and:
     features, not for the playlists a person makes. The highest field is `0xEC`.
   - **Media Kind:** `0x8000` is a valid kind with no name.
   - There is **no table of which operators each field allows**, so the validator checks by kind of rule, not by field.
-- **Not determined:** the units of Size, Duration, Sample Rate and Bit Rate in the dialog, and the meaning of the
+- **Not determined:** the units of Duration, Sample Rate and Bit Rate in the dialog (Size is in bytes), and the meaning of the
   list header's byte 14 (set if the conjunction has bit 1, which nothing seen sets).
 
 The details are in a scratch file (`ituneslook2b/findings.md` in the session's scratchpad), which is not kept in the
@@ -143,7 +149,7 @@ Run everything that does not need a private library:
 
     dotnet test iTunesParserTests/iTunesParserTests.csproj
 
-(320 tests at the time of writing.)
+(336 tests at the time of writing.)
 
 | File | Covers |
 |---|---|
@@ -176,9 +182,9 @@ that used it needs it put back.
 Make smart playlists with these rules, then export the library (or save it, as the root `iTunes Music Library.xml` is
 a copy of the live file) and compare. Name them starting with "TEST".
 
-1. Numbers: Plays, Skips, BPM, Bit Rate, Duration, Size, Year, Track Number, Disc Number, Compilation. For Size,
-   Duration and Sample Rate use a value that shows what unit it is stored in. For Disc Number try every
-   operator the dialog offers, since iTunes' code uses an operator we don't have (`0x80`). Rating is done.
+1. Numbers: Plays, Skips, BPM, Bit Rate, Duration, Year, Track Number, Compilation. For Duration, Sample Rate and
+   Bit Rate use a value that shows what unit it is stored in. For Disc Number try the operators other than the range
+   (is, greater than, less than), since iTunes' code uses an operator we don't have (`0x80`). Rating and Size are done.
 2. (Done: Ticked, Purchased and Has Artwork, true and false, are checked against iTunes output.)
 3. Lists: Kind, Love, Cloud Status, and Location with "is not". Also a Media Kind other than the ones we have.
 4. (Done: "Playlist is X" and "is not" are checked against iTunes output.)
@@ -186,7 +192,7 @@ a copy of the live file) and compare. Name them starting with "TEST".
 6. Limits: every unit, every "selected by" option with both most and least variants, "match only checked items", live
    updating off, and a limit with rule matching off.
 7. Top level "any", and a list with a group before a rule and another with a rule before a group.
-8. A rule with Japanese text in it.
+8. (Done: Japanese text.)
 9. For byte 21: it would settle it to open an old library backup in iTunes (the "Previous iTunes Libraries" or
    CopyTrans backups) and see whether playlists without a Media Kind group get one, with the byte set.
 

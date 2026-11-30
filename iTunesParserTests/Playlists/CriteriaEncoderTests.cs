@@ -248,10 +248,14 @@ public class CriteriaEncoderTests
     {
         var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestJapanese"));
 
-        var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
+        var group = CriteriaParser.Parse(criteria).SubConjunctions.Last();
+
+        // It was made as "match any of the rules", which is the type of the group that has the person's rules in it. The
+        // list around it, with the group of media kinds, is all.
+        group.Type.Should().Be(ConjunctionType.Or);
 
         // the artist contains 日本語, and the disc number is from 1 to 5
-        rules.Should().BeEquivalentTo(new IRule[]
+        group.Rules.Should().BeEquivalentTo(new IRule[]
         {
             new StringRule(StringFields.Artist, Operator.Contains, Sign.StringPositive, "日本語"),
             new IntRule(IntFields.DiskNumber, Operator.Other, Sign.IntPositive, 1, 5),
