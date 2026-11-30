@@ -314,7 +314,11 @@ export enum StringFieldsDto {
 }
 export interface ConjunctionDto
 {
-	Type: number;
+	Type: ConjunctionTypeDto;
 	SubConjunctions: ConjunctionDto[];
 	Rules: (BooleanRuleDto | DateRuleDto | DictionaryRuleDto | IntRuleDto | RatingRuleDto | PlaylistRuleDto | StringRuleDto | TimeSpanRuleDto)[];
+}
+export enum ConjunctionTypeDto {
+	And = "And",
+	Or = "Or"
 }
