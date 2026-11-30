@@ -326,9 +326,26 @@ public class CriteriaEncoderTests
     public void Encode_GivenRatings_ReadsBackTheSame(Operator @operator, long? valueB) =>
         AssertRoundTrips(And(Rules(new IntRule(IntFields.Rating, @operator, Sign.IntPositive, 2, valueB))));
 
+    // Sizes are in bytes, so 3000 megabytes is more than a signed 4 byte number holds
+    [TestCase(int.MaxValue)]
+    [TestCase(2_147_483_648L)]
+    [TestCase(3000 * 1_048_576L)]
+    [TestCase(10_000_000_000L)]
+    public void Encode_GivenALargeNumber_ReadsBackTheSame(long value) =>
+        AssertRoundTrips(And(Rules(new IntRule(IntFields.Size, Operator.Greater, Sign.IntPositive, value, null))));
+
     [Test]
-    public void Encode_GivenALargeNumber_ReadsBackTheSame() =>
-        AssertRoundTrips(And(Rules(new IntRule(IntFields.Size, Operator.Greater, Sign.IntPositive, int.MaxValue, null))));
+    public void Parse_GivenASizeOfMoreThanTwoGigabytes_ReadsAllOfTheNumber()
+    {
+        var criteria = SmartPlaylistTestData.ListOfRules(1, false,
+            SmartPlaylistTestData.NumberRule((byte) IntFields.Size, 0, (byte) Operator.Greater, 3000 * 1_048_576L,
+                3000 * 1_048_576L));
+
+        CriteriaParser.Parse(criteria).Rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new IntRule(IntFields.Size, Operator.Greater, Sign.IntPositive, 3000 * 1_048_576L, null)
+        }, options => options.IncludingAllRuntimeProperties());
+    }
 
     #endregion
 

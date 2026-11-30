@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text;
 using iTunesSmartParser.Data;
 using iTunesSmartParser.Data.Logic;
@@ -12,7 +13,8 @@ namespace iTunesSmartParser.Playlists;
 /// </summary>
 public class CriteriaHelper(byte[] criteria)
 {
-    // The numbers in a rule are 8 bytes. Only the last 4 are read, as the first 4 are 0 for everything that is read.
+    // The numbers in a rule are 8 bytes. Integers are read in full, as a size in bytes can be more than 4 bytes hold. The
+    // rest (dates, and the units and number of a time span) only have the last 4 bytes read, as the first 4 are 0.
     private const int NUMBER_LENGTH = 8;
     private const int NUMBER_READ_LENGTH = 4;
 
@@ -92,13 +94,14 @@ public class CriteriaHelper(byte[] criteria)
 
     #region ints
 
-    public int IntA(int offset) => HandleIntField(offset, FROM_VALUE);
+    public long IntA(int offset) => HandleIntField(offset, FROM_VALUE);
 
-    public int IntB(int offset) => HandleIntField(offset, TO_VALUE);
+    public long IntB(int offset) => HandleIntField(offset, TO_VALUE);
 
-    private int HandleIntField(int offset, int numberOffset)
+    private long HandleIntField(int offset, int numberOffset)
     {
-        var rawValue = Utils.ByteToInt(NumberBytes(offset, numberOffset));
+        var rawValue = BinaryPrimitives.ReadInt64BigEndian(
+            criteria.AsSpan(offset + PREFIX_LENGTH + numberOffset, NUMBER_LENGTH));
 
         // ratings field requires special attention as it gives weird numbers like 109 for 5 stars
         if (RatingScale.Applies((IntFields) Field(offset)))

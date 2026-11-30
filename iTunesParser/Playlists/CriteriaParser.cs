@@ -115,7 +115,7 @@ public static class CriteriaParser
             else if (Enum.IsDefined(typeof(DictionaryFields), field))
             {
                 var dictionaryField = (DictionaryFields) field;
-                var number = criteriaHelper.IntA(offset);
+                var number = (int) criteriaHelper.IntA(offset);
 
                 // iTunes stores "is" for some media kinds as one of a list, which is the same to a person
                 var dictionaryOperator = logicRule == Operator.Other && criteriaHelper.IsListField(offset) &&

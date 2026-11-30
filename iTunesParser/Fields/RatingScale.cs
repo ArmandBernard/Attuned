@@ -18,7 +18,7 @@ public static class RatingScale
     /// <summary>
     /// The number of stars that a stored rating counts as
     /// </summary>
-    public static int ToStars(int stored) => stored / PER_STAR;
+    public static long ToStars(long stored) => stored / PER_STAR;
 
     /// <summary>
     /// The lowest stored rating that counts as the number of stars
