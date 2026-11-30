@@ -37,8 +37,10 @@ iTunes on 2026-11-28):
   ratings (every operator the dialog offers: is, is not, greater than, less than, in the range), absolute dates (range
   and greater than), "in the last N days/weeks/months" (and negated), media kind (every kind the dialog offers) and
   location lists, playlist rules (is and is not), booleans (Ticked, Purchased and Has Artwork, true and false), Japanese
-  text in a string (stored as big endian UTF-16), a Disc Number range, "match any" in the group that holds the person's
-  rules, Size in bytes (the dialog's only unit is megabytes, which are 1,048,576 bytes each), the fields Album Love, Album Rating, Movement
+  text in a string (stored as big endian UTF-16), a Disc Number range, "match any" both in the group that holds the
+  person's rules and at the very top of the criteria (with "all media" chosen), Size in bytes (the dialog's only unit
+  is megabytes, which are 1,048,576 bytes each, and a value more than 4 bytes hold works), a limit that takes the least
+  (`Smart Info` byte 13 is 1), the fields Album Love, Album Rating, Movement
   Name, Movement Number and Work, nesting to three levels, all/any.
 - Editing keeps every `Smart Info` byte that is not understood, so an edit never loses anything iTunes put there.
 
@@ -54,14 +56,11 @@ section), which is better than a guess but is not the same as seeing iTunes writ
   wrong.
 - **Lists:** Love, iCloud Status. (Media Kind and Location are proven.)
 - **Dates:** "is" and "less than" (only "range" and "greater than" are proven).
-- **Limits:** only the defaults (25 items, random) and "most played" have been compared. iTunes' code confirms the five
-  units and their numbers. "Match only checked items" and "least" rather than "most" are written from the known byte
-  offsets (bytes 12 and 13), whose meaning the code didn't make clear, and which have never been seen set.
+- **Limits:** compared are the defaults (25 items, random), "most played", and "least recently played" (which proves
+  byte 13). iTunes' code confirms the five units and their numbers, but only Items has been seen in a playlist. "Match
+  only ticked items" (byte 12) is written from the known offset, and has never been seen set.
 - **Sort Artist** (field 0x50) was added because iTunes' code has a string field there and it fills the gap among the
   other sort fields. The name is inferred.
-- **"Any" at the very top of the criteria.** When a kind of media is chosen, the person's rules are in a group inside
-  the top list, which is why "match any" has been seen on that group but the top list has always been "all". It only
-  has the person's rules directly in it when "all media" is chosen. The byte is the same one, so it should work.
 
 ### `Smart Info` byte 21
 
@@ -149,7 +148,7 @@ Run everything that does not need a private library:
 
     dotnet test iTunesParserTests/iTunesParserTests.csproj
 
-(336 tests at the time of writing.)
+(337 tests at the time of writing.)
 
 | File | Covers |
 |---|---|
@@ -189,9 +188,10 @@ a copy of the live file) and compare. Name them starting with "TEST".
 3. Lists: Kind, Love, Cloud Status, and Location with "is not". Also a Media Kind other than the ones we have.
 4. (Done: "Playlist is X" and "is not" are checked against iTunes output.)
 5. Dates: Date Added, Last Played and Last Skipped with "is" and "is before".
-6. Limits: every unit, every "selected by" option with both most and least variants, "match only checked items", live
-   updating off, and a limit with rule matching off.
-7. Top level "any", and a list with a group before a rule and another with a rule before a group.
+6. Limits: every unit other than Items, every "selected by" option (the "least recently played" variant is done),
+   "match only ticked items", live updating off, and a limit with rule matching off.
+7. (Done: "any" at the very top, with "all media" chosen.) A list with a group before a rule and another with a rule
+   before a group.
 8. (Done: Japanese text.)
 9. For byte 21: it would settle it to open an old library backup in iTunes (the "Previous iTunes Libraries" or
    CopyTrans backups) and see whether playlists without a Media Kind group get one, with the byte set.
