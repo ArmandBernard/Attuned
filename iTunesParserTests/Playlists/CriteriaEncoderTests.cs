@@ -235,11 +235,13 @@ public class CriteriaEncoderTests
 
         var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
 
-        // The dialog only has megabytes. It was given 5 and 2000, and a megabyte is 1,048,576 bytes.
+        // The dialog only has megabytes. It was given 5, 2000 and 10000, and a megabyte is 1,048,576 bytes. The last is
+        // more than 4 bytes hold, and is "is not".
         rules.Should().BeEquivalentTo(new IRule[]
         {
             new IntRule(IntFields.Size, Operator.Greater, Sign.IntPositive, 5 * 1_048_576L, null),
             new IntRule(IntFields.Size, Operator.Less, Sign.IntPositive, 2000 * 1_048_576L, null),
+            new IntRule(IntFields.Size, Operator.Is, Sign.IntNegative, 10_000 * 1_048_576L, null),
         }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
     }
 
@@ -248,14 +250,15 @@ public class CriteriaEncoderTests
     {
         var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestJapanese"));
 
-        var group = CriteriaParser.Parse(criteria).SubConjunctions.Last();
+        var conjunction = CriteriaParser.Parse(criteria);
 
-        // It was made as "match any of the rules", which is the type of the group that has the person's rules in it. The
-        // list around it, with the group of media kinds, is all.
-        group.Type.Should().Be(ConjunctionType.Or);
+        // Made with "all media" chosen and "match any of the rules", so the rules are directly in the top list, and it is
+        // any. (When a kind of media is chosen they are in a group in it, and the top list is all.)
+        conjunction.Type.Should().Be(ConjunctionType.Or);
+        conjunction.SubConjunctions.Should().BeEmpty();
 
         // the artist contains 日本語, and the disc number is from 1 to 5
-        group.Rules.Should().BeEquivalentTo(new IRule[]
+        conjunction.Rules.Should().BeEquivalentTo(new IRule[]
         {
             new StringRule(StringFields.Artist, Operator.Contains, Sign.StringPositive, "日本語"),
             new IntRule(IntFields.DiskNumber, Operator.Other, Sign.IntPositive, 1, 5),

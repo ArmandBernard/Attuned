@@ -57,6 +57,21 @@ public class InfoWriterTests
     }
 
     [Test]
+    public void Encode_ForALimitThatTakesTheLeast_HasTheBytesITunesGives()
+    {
+        // The playlist was made limited to 25 items, selected by the least recently played
+        var expected = InfoOf(SmartPlaylistTestData.Load("TestJapanese"));
+
+        new EncodedInfo(expected).TakesLeast.Should().BeTrue();
+
+        var result = InfoWriter.Encode(new SmartPlaylistInformation(
+            new Limit(true, LimitUnits.Items, 25, false, SelectionMethods.RecentlyPlayed, false),
+            new Conjunction(ConjunctionType.Or, [], []), true));
+
+        result.Should().Equal(expected);
+    }
+
+    [Test]
     public void Encode_ForANewPlaylist_HasTheBytesITunesGives()
     {
         // The playlist "Most played" in iTunes: live, no rules, limited to 50 items by most often played
