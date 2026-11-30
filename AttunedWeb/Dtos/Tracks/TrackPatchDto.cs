@@ -64,6 +64,7 @@ public record TrackPatchDto : IValidatableObject
     /// <summary>
     /// True if the patch would not change anything
     /// </summary>
+    [TsIgnore]
     public bool IsEmpty =>
         !(Name.HasValue || Artist.HasValue || Composer.HasValue || Album.HasValue || AlbumArtist.HasValue ||
           Genre.HasValue || Year.HasValue || Bpm.HasValue || DiscNumber.HasValue || DiscCount.HasValue ||

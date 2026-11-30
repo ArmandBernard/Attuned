@@ -166,6 +166,13 @@ export interface PlaylistDto
 	Name: string;
 	IsSmart: boolean;
 }
+export interface PlaylistPatchDto
+{
+	Name?: string | null;
+	Limit?: LimitDto | null;
+	LiveUpdating?: boolean;
+	Rules?: ConjunctionDto | null;
+}
 export enum OperatorDto {
 	Is = "Is",
 	Contains = "Contains",

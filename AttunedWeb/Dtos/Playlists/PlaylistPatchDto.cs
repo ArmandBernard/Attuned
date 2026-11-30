@@ -1,6 +1,8 @@
+using AttunedWebApi.CodeGen;
 using AttunedWebApi.Dtos.Conjunction;
 using AttunedWebApi.Dtos.Limits;
 using iTunesSmartParser.Data;
+using Reinforced.Typings.Attributes;
 
 namespace AttunedWebApi.Dtos.Playlists;
 
@@ -9,6 +11,7 @@ namespace AttunedWebApi.Dtos.Playlists;
 /// is left as it was.
 /// Everything except the name is about smart playlists, and can't be used on one that isn't.
 /// </summary>
+[TypescriptDto]
 public record PlaylistPatchDto
 {
     public Option<string> Name { get; init; }
@@ -26,10 +29,6 @@ public record PlaylistPatchDto
     /// <summary>
     /// True if the patch would not change anything
     /// </summary>
+    [TsIgnore]
     public bool IsEmpty => !(Name.HasValue || Limit.HasValue || LiveUpdating.HasValue || Rules.HasValue);
-
-    /// <summary>
-    /// True if the patch changes something that only a smart playlist has
-    /// </summary>
-    public bool ChangesSmartInformation => Limit.HasValue || LiveUpdating.HasValue || Rules.HasValue;
 }
