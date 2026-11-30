@@ -1,11 +1,17 @@
 import { FunctionComponent, useState } from "react";
-import { PlaylistDetailsDto } from "@dtos";
+import {
+  ConjunctionTypeDto,
+  PlaylistDetailsDto,
+  PlaylistPatchDto,
+} from "@dtos";
 import { Dialog } from "@components/Dialog.tsx";
 import { Limits } from "./Limits.tsx";
 import { Conjunctions } from "./Conjunctions.tsx";
 import CloseIcon from "@components/icons/CloseIcon.tsx";
 import IconButton from "@components/IconButton.tsx";
 import EditIcon from "@components/icons/EditIcon.tsx";
+import { EditingContext } from "@utils/EditingContext.ts";
+import { CheckboxField } from "@components/fields/CheckboxField.tsx";
 
 interface PlaylistDetailsProps {
   playlist: PlaylistDetailsDto;
@@ -43,22 +49,59 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
           </IconButton>
         </div>
       </div>
-      <div className="flex flex-col gap-2 px-4 pb-4">
-        <label>
-          <input
-            disabled
-            type="checkbox"
-            checked={playlist.RuleConjunction !== undefined}
-          />{" "}
-          Match music for the following rules:
-        </label>
-        {playlist.RuleConjunction && (
-          <div className="border p-2">
-            <Conjunctions conjunction={playlist.RuleConjunction} />
-          </div>
-        )}
-        <Limits playlist={playlist} />
-      </div>
+      <EditingContext.Provider value={[editing, setEditing]}>
+        <PlaylistDetailsContents playlist={playlist} />
+      </EditingContext.Provider>
     </Dialog>
   );
 };
+
+function PlaylistDetailsContents({
+  playlist,
+}: {
+  playlist: PlaylistDetailsDto;
+}) {
+  const [patchDto, setPatchDto] = useState<PlaylistPatchDto>({});
+
+  // In the patch, a missing property means "leave it" and null means "clear it"
+  const rules =
+    patchDto.Rules !== undefined ? patchDto.Rules : playlist.RuleConjunction;
+
+  return (
+    <div className="flex flex-col gap-2 px-4 pb-4">
+      <label>
+        <CheckboxField
+          checked={!!rules}
+          onChange={(e) => {
+            setPatchDto((previous) => {
+              const next = { ...previous };
+              delete next.Rules;
+
+              if (e.target.checked) {
+                return playlist.RuleConjunction
+                  ? next
+                  : {
+                      ...next,
+                      Rules: {
+                        Type: ConjunctionTypeDto.And,
+                        SubConjunctions: [],
+                        Rules: [],
+                      },
+                    };
+              }
+
+              return playlist.RuleConjunction ? { ...next, Rules: null } : next;
+            });
+          }}
+        />{" "}
+        Match music for the following rules:
+      </label>
+      {rules && (
+        <div className="border p-2">
+          <Conjunctions conjunction={rules} />
+        </div>
+      )}
+      <Limits playlist={playlist} />
+    </div>
+  );
+}
