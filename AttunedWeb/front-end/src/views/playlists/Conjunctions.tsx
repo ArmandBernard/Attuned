@@ -83,7 +83,7 @@ export const Conjunctions: FunctionComponent<{
       </div>
       <ul className="flex flex-col gap-4">
         {conjunction.SubConjunctions.map((subConjunction, conjunctionIndex) => (
-          <li key={conjunctionIndex} className="ml-8">
+          <li key={conjunctionIndex} className={`${!isRoot ? "ml-8" : ""}`}>
             <Conjunctions
               conjunction={subConjunction}
               isRoot={false}
