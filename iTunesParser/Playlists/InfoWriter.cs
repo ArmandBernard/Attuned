@@ -12,10 +12,9 @@ namespace iTunesSmartParser.Playlists;
 ///
 /// <list type="bullet">
 ///   <item>Byte 19 is always 7.</item>
-///   <item>Byte 21 is 0 in some playlists and 1 in others. It doesn't match the playlist's rules, sorting, limit, or any
-///   other value that is saved with the playlist. Reading iTunes 12.13.12.3's code (not running it) suggests it is a
-///   flag set when iTunes upgrades an old library and adds a "Media Kind" group of rules to a playlist that didn't have
-///   one. Playlists made by iTunes' own dialog have 0. See SmartPlaylistWriting.md.</item>
+///   <item>Byte 21 is 0 in some playlists and 1 in others. Reading iTunes 12.13.12.3's code (not running it) suggests
+///   it is a flag set when iTunes upgrades an old library and adds a "Media Kind" group of rules to a playlist that
+///   didn't have one. Playlists made by iTunes' own dialog have 0. See SmartPlaylistWriting.md.</item>
 /// </list>
 ///
 /// So that nothing iTunes put in the info is lost, these methods change a copy of the playlist's existing info. A
