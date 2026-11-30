@@ -30,14 +30,14 @@ export function SelectField<T extends string>({
   const [editing] = useContext(EditingContext);
 
   if (!editing) {
-    return <div className={["py-0.5", className].join(" ")}>{value}</div>;
+    return <div className={["py-px", className].join(" ")}>{value}</div>;
   }
 
   return (
     <select
       {...props}
       value={value}
-      className={["border py-px", className].join(" ")}
+      className={["border h-6.5", className].join(" ")}
       // the DOM says the value is a string. It is one of the options, as those are all that the select has.
       onChange={onChange as unknown as ChangeEventHandler<HTMLSelectElement>}
     >
