@@ -229,6 +229,36 @@ public class CriteriaEncoderTests
             .FromValue.Should().Be(3);
 
     [Test]
+    public void Parse_GivenTheSizeRulesITunesMakes_ReadsThemInBytes()
+    {
+        var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestSize"));
+
+        var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
+
+        // The dialog only has megabytes. It was given 5 and 2000, and a megabyte is 1,048,576 bytes.
+        rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new IntRule(IntFields.Size, Operator.Greater, Sign.IntPositive, 5 * 1_048_576L, null),
+            new IntRule(IntFields.Size, Operator.Less, Sign.IntPositive, 2000 * 1_048_576L, null),
+        }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
+    }
+
+    [Test]
+    public void Parse_GivenTheJapaneseRulesITunesMakes_ReadsThem()
+    {
+        var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestJapanese"));
+
+        var rules = CriteriaParser.Parse(criteria).SubConjunctions.Last().Rules;
+
+        // the artist contains 日本語, and the disc number is from 1 to 5
+        rules.Should().BeEquivalentTo(new IRule[]
+        {
+            new StringRule(StringFields.Artist, Operator.Contains, Sign.StringPositive, "日本語"),
+            new IntRule(IntFields.DiskNumber, Operator.Other, Sign.IntPositive, 1, 5),
+        }, options => options.IncludingAllRuntimeProperties().WithStrictOrdering());
+    }
+
+    [Test]
     public void Parse_GivenTheMediaKindRulesITunesMakes_ReadsThem()
     {
         var (_, criteria) = SmartPlaylistTestData.Blobs(SmartPlaylistTestData.Load("TestMediaKind"));
