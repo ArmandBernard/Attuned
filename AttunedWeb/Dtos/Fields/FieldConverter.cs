@@ -12,12 +12,29 @@ public static class FieldConverter
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 
+    public static BoolFields ToField(this BoolFieldsDto fields) => fields switch
+    {
+        BoolFieldsDto.HasArtwork => BoolFields.HasArtwork,
+        BoolFieldsDto.Purchased => BoolFields.Purchased,
+        BoolFieldsDto.Checked => BoolFields.Checked,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
+
     public static DateFieldsDto ToDto(this DateFields fields) => fields switch
     {
         DateFields.DateAdded => DateFieldsDto.DateAdded,
         DateFields.DateModified => DateFieldsDto.DateModified,
         DateFields.LastPlayed => DateFieldsDto.LastPlayed,
         DateFields.LastSkipped => DateFieldsDto.LastSkipped,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
+
+    public static DateFields ToField(this DateFieldsDto fields) => fields switch
+    {
+        DateFieldsDto.DateAdded => DateFields.DateAdded,
+        DateFieldsDto.DateModified => DateFields.DateModified,
+        DateFieldsDto.LastPlayed => DateFields.LastPlayed,
+        DateFieldsDto.LastSkipped => DateFields.LastSkipped,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 
@@ -28,6 +45,16 @@ public static class FieldConverter
         DictionaryFields.iCloudStatus => DictionaryFieldsDto.iCloudStatus,
         DictionaryFields.Love => DictionaryFieldsDto.Love,
         DictionaryFields.AlbumLove => DictionaryFieldsDto.AlbumLove,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
+
+    public static DictionaryFields ToField(this DictionaryFieldsDto fields) => fields switch
+    {
+        DictionaryFieldsDto.MediaKind => DictionaryFields.MediaKind,
+        DictionaryFieldsDto.Location => DictionaryFields.Location,
+        DictionaryFieldsDto.iCloudStatus => DictionaryFields.iCloudStatus,
+        DictionaryFieldsDto.Love => DictionaryFields.Love,
+        DictionaryFieldsDto.AlbumLove => DictionaryFields.AlbumLove,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 
@@ -49,6 +76,27 @@ public static class FieldConverter
         IntFields.MovementNumber => IntFieldsDto.MovementNumber,
         IntFields.TrackNumber => IntFieldsDto.TrackNumber,
         IntFields.Year => IntFieldsDto.Year,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
+
+    public static IntFields ToField(this IntFieldsDto fields) => fields switch
+    {
+        IntFieldsDto.Bpm => IntFields.Bpm,
+        IntFieldsDto.BitRate => IntFields.BitRate,
+        IntFieldsDto.Compilation => IntFields.Compilation,
+        IntFieldsDto.DiskNumber => IntFields.DiskNumber,
+        IntFieldsDto.Plays => IntFields.Plays,
+        IntFieldsDto.Rating => IntFields.Rating,
+        IntFieldsDto.AlbumRating => IntFields.AlbumRating,
+        IntFieldsDto.Podcast => IntFields.Podcast,
+        IntFieldsDto.SampleRate => IntFields.SampleRate,
+        IntFieldsDto.Season => IntFields.Season,
+        IntFieldsDto.Size => IntFields.Size,
+        IntFieldsDto.Skips => IntFields.Skips,
+        IntFieldsDto.Duration => IntFields.Duration,
+        IntFieldsDto.MovementNumber => IntFields.MovementNumber,
+        IntFieldsDto.TrackNumber => IntFields.TrackNumber,
+        IntFieldsDto.Year => IntFields.Year,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 
@@ -75,6 +123,38 @@ public static class FieldConverter
         StringFields.SortShow => StringFieldsDto.SortShow,
         StringFields.VideoRating => StringFieldsDto.VideoRating,
         StringFields.Work => StringFieldsDto.Work,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
+
+    public static StringFields ToField(this StringFieldsDto fields) => fields switch
+    {
+        StringFieldsDto.Album => StringFields.Album,
+        StringFieldsDto.AlbumArtist => StringFields.AlbumArtist,
+        StringFieldsDto.Artist => StringFields.Artist,
+        StringFieldsDto.Category => StringFields.Category,
+        StringFieldsDto.Comments => StringFields.Comments,
+        StringFieldsDto.Composer => StringFields.Composer,
+        StringFieldsDto.Description => StringFields.Description,
+        StringFieldsDto.Genre => StringFields.Genre,
+        StringFieldsDto.Grouping => StringFields.Grouping,
+        StringFieldsDto.Kind => StringFields.Kind,
+        StringFieldsDto.MovementName => StringFields.MovementName,
+        StringFieldsDto.Name => StringFields.Name,
+        StringFieldsDto.Show => StringFields.Show,
+        StringFieldsDto.SortAlbum => StringFields.SortAlbum,
+        StringFieldsDto.SortAlbumArtist => StringFields.SortAlbumArtist,
+        StringFieldsDto.SortArtist => StringFields.SortArtist,
+        StringFieldsDto.SortComposer => StringFields.SortComposer,
+        StringFieldsDto.SortName => StringFields.SortName,
+        StringFieldsDto.SortShow => StringFields.SortShow,
+        StringFieldsDto.VideoRating => StringFields.VideoRating,
+        StringFieldsDto.Work => StringFields.Work,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
+
+    public static PlaylistFields ToField(this PlaylistFieldsDto fields) => fields switch
+    {
+        PlaylistFieldsDto.PlaylistPersistentID => PlaylistFields.PlaylistPersistentId,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 }

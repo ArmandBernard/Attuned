@@ -10,6 +10,26 @@ public static class RuleConverters
     public const string TYPE_SCRIPT_UNION_TYPE =
         "BooleanRuleDto | DateRuleDto | DictionaryRuleDto | IntRuleDto | RatingRuleDto | PlaylistRuleDto | StringRuleDto | TimeSpanRuleDto";
 
+    public static IRule ToRule(this IRuleDto iRuleDto)
+    {
+        var @operator = iRuleDto.Operator.ToOperator();
+        var sign = iRuleDto.Sign.ToSign(iRuleDto is StringRuleDto);
+
+        return iRuleDto switch
+        {
+            BooleanRuleDto rule => new BooleanRule(rule.Field.ToField(), @operator, sign),
+            DateRuleDto rule => new DateRule(rule.Field.ToField(), @operator, sign, rule.ValueA, rule.ValueB),
+            DictionaryRuleDto rule => new DictionaryRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
+            IntRuleDto rule => new IntRule(rule.Field.ToField(), @operator, sign, rule.ValueA, rule.ValueB),
+            RatingRuleDto rule => new IntRule(Enum.Parse<IntFields>(rule.Field), @operator, sign, rule.ValueA,
+                rule.ValueB),
+            PlaylistRuleDto rule => new PlaylistRule(rule.FieldDto.ToField(), @operator, sign, rule.ValueA),
+            StringRuleDto rule => new StringRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
+            TimeSpanRuleDto rule => new TimeSpanRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
+            _ => throw new ArgumentOutOfRangeException(nameof(iRuleDto))
+        };
+    }
+
     public static IRuleDto ToDto(this IRule iRule)
     {
         return iRule switch
