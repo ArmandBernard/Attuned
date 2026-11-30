@@ -21,6 +21,11 @@ public class PlaylistWriter(IPlaylistParser playlistParser) : IPlaylistWriter
         {
             return null;
         }
+        
+        if (patch.IsEmpty)
+        {
+            return playlistParser.ParsePlaylistDetails(playlistElement);
+        }
 
         // Work out everything that will be written before writing any of it, so that a patch that can't be applied
         // doesn't change half of the playlist.
@@ -31,14 +36,16 @@ public class PlaylistWriter(IPlaylistParser playlistParser) : IPlaylistWriter
             SetValue(playlistElement, "Name", new XElement("string", patch.Name.Value));
         }
 
-        if (smartInfo != null)
+        if (smartInfo == null)
         {
-            SetData(playlistElement, SMART_INFO_KEY, smartInfo.Info);
+            return playlistParser.ParsePlaylistDetails(playlistElement);
+        }
+        
+        SetData(playlistElement, SMART_INFO_KEY, smartInfo.Info);
 
-            if (smartInfo.Criteria != null)
-            {
-                SetData(playlistElement, SMART_CRITERIA_KEY, smartInfo.Criteria);
-            }
+        if (smartInfo.Criteria != null)
+        {
+            SetData(playlistElement, SMART_CRITERIA_KEY, smartInfo.Criteria);
         }
 
         return playlistParser.ParsePlaylistDetails(playlistElement);
