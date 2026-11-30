@@ -21,10 +21,14 @@ export const Conjunctions: FunctionComponent<{
   const canAddRule =
     conjunction.Rules.length > 0 || (isRoot && !hasRules(conjunction));
 
-  function handleAddRule() {
+  function handleAddRule(buttonIndex: number) {
     onChange((prev) => ({
       ...prev,
-      Rules: [...prev.Rules, defaultRule],
+      Rules: [
+        ...prev.Rules.slice(0, buttonIndex + 1),
+        defaultRule,
+        ...prev.Rules.slice(buttonIndex + 1),
+      ],
     }));
   }
 
@@ -68,28 +72,28 @@ export const Conjunctions: FunctionComponent<{
           {conjunction.Type}
           <div className="flex flex-col gap-2">
             <ul className="flex flex-col gap-2">
-              {conjunction.Rules.map((x, i) => (
+              {conjunction.Rules.map((x, ruleIndex) => (
                 <li
-                  key={i}
-                  className="ml-8 border p-2 rounded-md border-text-color"
+                  key={ruleIndex}
+                  className="ml-8 border p-2 rounded-md border-text-color flex items-baseline"
                 >
                   <Rule
                     rule={x}
-                    onChange={(rule) => handleChangeRule(rule, i)}
+                    onChange={(rule) => handleChangeRule(rule, ruleIndex)}
                   />
+                  {editing && canAddRule && (
+                    <div className="flex gap-2">
+                      <Button
+                        variant="secondary"
+                        onClick={() => handleAddRule(ruleIndex)}
+                      >
+                        Add rule
+                      </Button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
-
-            {editing && canAddRule && (
-              <Button
-                className="ml-8"
-                variant="secondary"
-                onClick={handleAddRule}
-              >
-                Add rule
-              </Button>
-            )}
           </div>
         </>
       )}

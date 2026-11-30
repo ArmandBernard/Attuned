@@ -23,14 +23,14 @@ export const Rule: FunctionComponent<{
   onChange: (rule: RuleDto) => void;
 }> = ({ rule, onChange }) => {
   return (
-    <>
+    <div className="flex-1">
       {FieldText(rule)}{" "}
       {rule.RuleType === "Boolean" ? (
         BooleanRuleText(rule)
       ) : (
         <ValueRuleContents rule={rule} onChange={onChange} />
       )}
-    </>
+    </div>
   );
 };
 
