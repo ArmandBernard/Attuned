@@ -3,7 +3,10 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { TrackDto } from "@dtos";
 import { GetCellElement } from "./GetCellElement.ts";
 import { CellComponent } from "./cells/CellComponent.ts";
-import { trackFieldDictionary } from "@utils/displayDictionaries.ts";
+import {
+  sentenceCaseDictionary,
+  trackFieldDictionary,
+} from "@utils/displayDictionaries.ts";
 import { FieldCellTypeDictionary } from "./FieldTypeDictionary.ts";
 import { CellTypes } from "./CellTypes.ts";
 import ChevronUpIcon from "@components/icons/ChevronUpIcon.tsx";
@@ -12,6 +15,9 @@ import { TextCell } from "@views/tracks/cells/TextCell.tsx";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import RouteLink from "@components/RouteLink.tsx";
 import { TrackDetails } from "@views/track-details/TrackDetails.tsx";
+
+const sentenceTrackFieldDictionary =
+  sentenceCaseDictionary(trackFieldDictionary);
 
 interface SortOrder {
   field: keyof TrackDto;
@@ -226,7 +232,7 @@ export function TracksGrid({
                         .filter(Boolean)
                         .join(" ")}
                     >
-                      {trackFieldDictionary[field]}
+                      {sentenceTrackFieldDictionary[field]}
                     </span>
                     <span
                       className="fill-text-color h-6 w-6 py-1 px-1"
