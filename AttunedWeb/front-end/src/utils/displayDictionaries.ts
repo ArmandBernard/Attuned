@@ -1,4 +1,4 @@
-import { SortFieldDto, TrackDto } from "@dtos";
+import { LimitUnitsDto, SortFieldDto, TrackDto } from "@dtos";
 import { getEnumEntries } from "@utils/getEnumEntries.ts";
 import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 
@@ -41,6 +41,14 @@ export const sortFieldDictionary: Record<SortFieldDto, string> = {
   PlayCount: "play count",
   Random: "random",
   Rating: "rating",
+};
+
+export const limitUnitsDictionary: Record<LimitUnitsDto, string> = {
+  GB: "GB",
+  Hours: "hours",
+  Items: "items",
+  MB: "MB",
+  Minutes: "minutes",
 };
 
 export function sentenceCaseDictionary<T extends PropertyKey>(
