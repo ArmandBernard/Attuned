@@ -1,9 +1,5 @@
-import { FunctionComponent, useState } from "react";
-import {
-  ConjunctionTypeDto,
-  PlaylistDetailsDto,
-  PlaylistPatchDto,
-} from "@dtos";
+import { FunctionComponent, SetStateAction, useState } from "react";
+import { ConjunctionDto, PlaylistDetailsDto, PlaylistPatchDto } from "@dtos";
 import { Dialog } from "@components/Dialog.tsx";
 import { Limits } from "./Limits.tsx";
 import { Conjunctions } from "./Conjunctions.tsx";
@@ -12,8 +8,13 @@ import IconButton from "@components/IconButton.tsx";
 import EditIcon from "@components/icons/EditIcon.tsx";
 import { resolveStateAction } from "@utils/resolveStateAction.ts";
 import { EditingContext } from "@utils/EditingContext.ts";
-import { CheckboxField } from "@components/fields/CheckboxField.tsx";
-import { defaultRule } from "@views/playlists/defaultRule.ts";
+import { RulesHeader } from "@views/playlists/RulesHeader.tsx";
+import {
+  getRulesGroup,
+  isTopLevelShape,
+  newSmartRules,
+  updateRulesGroup,
+} from "@views/playlists/isTopLevelShape.ts";
 
 interface PlaylistDetailsProps {
   playlist: PlaylistDetailsDto;
@@ -76,48 +77,51 @@ function PlaylistDetailsContents({
   const rules =
     patchDto.Rules !== undefined ? patchDto.Rules : playlist.RuleConjunction;
 
+  function updateRules(action: SetStateAction<ConjunctionDto>) {
+    setPatchDto((previous) => {
+      const current = previous.Rules ?? playlist.RuleConjunction;
+
+      return current
+        ? { ...previous, Rules: resolveStateAction(action, current) }
+        : previous;
+    });
+  }
+
+  function handleToggleRules(hasRules: boolean) {
+    setPatchDto((previous) => {
+      const next = { ...previous };
+      delete next.Rules;
+
+      return hasRules
+        ? { ...next, Rules: newSmartRules() }
+        : { ...next, Rules: null };
+    });
+  }
+
   return (
     <div className="flex flex-col gap-2 px-4 pb-4">
-      <label>
-        <CheckboxField
-          checked={!!rules}
-          onChange={(e) => {
-            setPatchDto((previous) => {
-              const next = { ...previous };
-              delete next.Rules;
-
-              if (e.target.checked) {
-                return {
-                  ...next,
-                  Rules: {
-                    Type: ConjunctionTypeDto.And,
-                    SubConjunctions: [],
-                    Rules: [defaultRule],
-                  },
-                };
-              }
-
-              return { ...next, Rules: null };
-            });
-          }}
-        />{" "}
-        Match music for the following rules:
-      </label>
+      <RulesHeader
+        rules={rules}
+        onToggle={handleToggleRules}
+        onChange={updateRules}
+      />
       {rules && (
         <div className="border p-2">
-          <Conjunctions
-            conjunction={rules}
-            onChange={(action) =>
-              setPatchDto((previous) => {
-                const current = previous.Rules ?? playlist.RuleConjunction;
-
-                return current
-                  ? { ...previous, Rules: resolveStateAction(action, current) }
-                  : previous;
-              })
-            }
-            isRoot={true}
-          />
+          {isTopLevelShape(rules) ? (
+            <Conjunctions
+              conjunction={getRulesGroup(rules)}
+              onChange={(action) =>
+                updateRules((previous) => updateRulesGroup(previous, action))
+              }
+              isRoot={true}
+            />
+          ) : (
+            <Conjunctions
+              conjunction={rules}
+              onChange={updateRules}
+              isRoot={true}
+            />
+          )}
         </div>
       )}
       <Limits playlist={modified} onChange={setPatchDto} />

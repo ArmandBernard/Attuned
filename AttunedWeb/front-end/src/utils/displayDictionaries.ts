@@ -11,7 +11,7 @@ import {
 import { getEnumEntries } from "@utils/getEnumEntries.ts";
 import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
-import { MediaFilter } from "@views/playlists/smartRules.ts";
+import { MediaFilter } from "@views/playlists/isTopLevelShape.ts";
 
 export const trackFieldDictionary: Record<keyof TrackDto, string> = {
   Album: "album",

@@ -117,69 +117,87 @@ export const Conjunctions: FunctionComponent<{
           )}
         </div>
       )}
-      {conjunction.Rules.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {conjunction.Rules.map((rule, ruleIndex) => (
-            <li
-              key={ruleIndex}
-              className="ml-8 border p-2 rounded-md border-text-color flex items-baseline gap-2"
-            >
-              <Rule
-                rule={rule}
-                onChange={(rule) => handleChangeRule(rule, ruleIndex)}
-              />
-              {editing && (
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    onClick={() => handleDeleteRule(ruleIndex)}
-                  >
-                    Delete
-                  </Button>
-                </div>
-              )}
-              {editing && (
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    onClick={() => handleAddRule(ruleIndex)}
-                  >
-                    Add rule
-                  </Button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {conjunction.SubConjunctions.length > 0 && (
-        <ul className="flex flex-col gap-4">
-          {conjunction.SubConjunctions.map(
-            (subConjunction, conjunctionIndex) => (
-              <li key={conjunctionIndex} className={`${!isRoot ? "ml-8" : ""}`}>
-                <Conjunctions
-                  conjunction={subConjunction}
-                  isRoot={false}
-                  onChange={(action) =>
-                    handleChangeSubConjunction(action, conjunctionIndex)
-                  }
-                  onDelete={() => handleDeleteSubConjunction(conjunctionIndex)}
+      {/* a group's contents are indented under its header. The root has no header, so nothing to indent under */}
+      <div className={`flex flex-col gap-2 ${isRoot ? "" : "ml-8"}`}>
+        {conjunction.Rules.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {conjunction.Rules.map((rule, ruleIndex) => (
+              <li
+                key={ruleIndex}
+                className="border p-2 rounded-md border-text-color flex items-baseline gap-2"
+              >
+                <Rule
+                  rule={rule}
+                  onChange={(rule) => handleChangeRule(rule, ruleIndex)}
                 />
+                {editing && (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => handleDeleteRule(ruleIndex)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                )}
+                {editing && (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => handleAddRule(ruleIndex)}
+                    >
+                      Add rule
+                    </Button>
+                  </div>
+                )}
               </li>
-            ),
-          )}
-        </ul>
-      )}
-      {isRoot && editing && (
-        <Button
-          className="ml-8"
-          variant="secondary"
-          onClick={handleAddSubConjunction}
-        >
-          Add subconjunction
-        </Button>
-      )}
+            ))}
+          </ul>
+        )}
+
+        {conjunction.SubConjunctions.length > 0 && (
+          <ul className="flex flex-col gap-4">
+            {conjunction.SubConjunctions.map(
+              (subConjunction, conjunctionIndex) => (
+                <li key={conjunctionIndex}>
+                  <Conjunctions
+                    conjunction={subConjunction}
+                    isRoot={false}
+                    onChange={(action) =>
+                      handleChangeSubConjunction(action, conjunctionIndex)
+                    }
+                    onDelete={() =>
+                      handleDeleteSubConjunction(conjunctionIndex)
+                    }
+                  />
+                </li>
+              ),
+            )}
+          </ul>
+        )}
+        {/* rules are added next to other rules, so with none left there is nothing to add one next to. Other groups
+            remove themselves when they run out of rules. */}
+        {isRoot && editing && !hasRules(conjunction) && (
+          <Button
+            className="self-start"
+            variant="secondary"
+            onClick={() =>
+              onChange((prev) => ({ ...prev, Rules: [defaultRule] }))
+            }
+          >
+            Add rule
+          </Button>
+        )}
+        {editing && (
+          <Button
+            className="self-start"
+            variant="secondary"
+            onClick={handleAddSubConjunction}
+          >
+            Add subconjunction
+          </Button>
+        )}
+      </div>
     </div>
   );
 };
