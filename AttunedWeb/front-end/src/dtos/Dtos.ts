@@ -128,7 +128,7 @@ export interface PlaylistRuleDto
 export interface RatingRuleDto
 {
 	RuleType: "Rating";
-	Field: "Rating" | "AlbumRating";
+	Field: RatingFieldsDto;
 	Operator: OperatorDto;
 	Sign: SignDto;
 	ValueA: Rating;
@@ -274,8 +274,6 @@ export enum IntFieldsDto {
 	Compilation = "Compilation",
 	DiskNumber = "DiskNumber",
 	Plays = "Plays",
-	Rating = "Rating",
-	AlbumRating = "AlbumRating",
 	Podcast = "Podcast",
 	SampleRate = "SampleRate",
 	Season = "Season",
@@ -288,6 +286,10 @@ export enum IntFieldsDto {
 }
 export enum PlaylistFieldsDto {
 	PlaylistPersistentID = "PlaylistPersistentID"
+}
+export enum RatingFieldsDto {
+	Rating = "Rating",
+	AlbumRating = "AlbumRating"
 }
 export enum StringFieldsDto {
 	Album = "Album",

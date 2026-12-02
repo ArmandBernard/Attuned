@@ -10,8 +10,6 @@ public enum IntFieldsDto
     Compilation,
     DiskNumber,
     Plays,
-    Rating,
-    AlbumRating,
     Podcast,
     SampleRate,
     Season,

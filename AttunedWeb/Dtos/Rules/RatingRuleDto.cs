@@ -1,4 +1,5 @@
 using AttunedWebApi.CodeGen;
+using AttunedWebApi.Dtos.Fields;
 using AttunedWebApi.Dtos.Logic;
 using Reinforced.Typings.Attributes;
 
@@ -10,9 +11,7 @@ public record RatingRuleDto : IRuleDto
     [TsProperty(Type = $"\"{nameof(RuleType.Rating)}\"")]
     public RuleType RuleType => RuleType.Rating;
 
-    // The rating of a track, or of its album
-    [TsProperty(Type = "\"Rating\" | \"AlbumRating\"")]
-    public required string Field { get; init; }
+    public required RatingFieldsDto Field { get; init; }
 
     public required OperatorDto Operator { get; init; }
     public required SignDto Sign { get; init; }

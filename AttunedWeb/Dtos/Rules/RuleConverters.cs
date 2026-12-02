@@ -21,7 +21,7 @@ public static class RuleConverters
             DateRuleDto rule => new DateRule(rule.Field.ToField(), @operator, sign, rule.ValueA, rule.ValueB),
             DictionaryRuleDto rule => new DictionaryRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
             IntRuleDto rule => new IntRule(rule.Field.ToField(), @operator, sign, rule.ValueA, rule.ValueB),
-            RatingRuleDto rule => new IntRule(Enum.Parse<IntFields>(rule.Field), @operator, sign, rule.ValueA,
+            RatingRuleDto rule => new IntRule(rule.Field.ToField(), @operator, sign, rule.ValueA,
                 rule.ValueB),
             PlaylistRuleDto rule => new PlaylistRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
             StringRuleDto rule => new StringRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
@@ -43,7 +43,7 @@ public static class RuleConverters
             IntRule rule => RatingScale.Applies(rule.Field)
                 ? new RatingRuleDto
                 {
-                    Field = rule.Field.ToDto().ToString(),
+                    Field = rule.Field.ToRatingsDto(),
                     Operator = rule.Operator.ToDto(),
                     Sign = rule.Sign.ToDto(),
                     ValueA = rule.ValueA,

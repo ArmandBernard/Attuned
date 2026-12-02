@@ -65,8 +65,6 @@ public static class FieldConverter
         IntFields.Compilation => IntFieldsDto.Compilation,
         IntFields.DiskNumber => IntFieldsDto.DiskNumber,
         IntFields.Plays => IntFieldsDto.Plays,
-        IntFields.Rating => IntFieldsDto.Rating,
-        IntFields.AlbumRating => IntFieldsDto.AlbumRating,
         IntFields.Podcast => IntFieldsDto.Podcast,
         IntFields.SampleRate => IntFieldsDto.SampleRate,
         IntFields.Season => IntFieldsDto.Season,
@@ -78,6 +76,13 @@ public static class FieldConverter
         IntFields.Year => IntFieldsDto.Year,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
+    
+    public static RatingFieldsDto ToRatingsDto(this IntFields fields) => fields switch
+    {
+        IntFields.Rating => RatingFieldsDto.Rating,
+        IntFields.AlbumRating => RatingFieldsDto.AlbumRating,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
 
     public static IntFields ToField(this IntFieldsDto fields) => fields switch
     {
@@ -86,8 +91,6 @@ public static class FieldConverter
         IntFieldsDto.Compilation => IntFields.Compilation,
         IntFieldsDto.DiskNumber => IntFields.DiskNumber,
         IntFieldsDto.Plays => IntFields.Plays,
-        IntFieldsDto.Rating => IntFields.Rating,
-        IntFieldsDto.AlbumRating => IntFields.AlbumRating,
         IntFieldsDto.Podcast => IntFields.Podcast,
         IntFieldsDto.SampleRate => IntFields.SampleRate,
         IntFieldsDto.Season => IntFields.Season,
@@ -155,6 +158,13 @@ public static class FieldConverter
     public static PlaylistFields ToField(this PlaylistFieldsDto fields) => fields switch
     {
         PlaylistFieldsDto.PlaylistPersistentID => PlaylistFields.PlaylistPersistentId,
+        _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
+    };
+    
+    public static IntFields ToField(this RatingFieldsDto fields) => fields switch
+    {
+        RatingFieldsDto.AlbumRating => IntFields.AlbumRating,
+        RatingFieldsDto.Rating => IntFields.Rating,
         _ => throw new ArgumentOutOfRangeException(nameof(fields), fields, null)
     };
 }
