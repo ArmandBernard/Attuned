@@ -1,4 +1,4 @@
-import { TrackDto } from "@dtos";
+import { SortFieldDto, TrackDto } from "@dtos";
 
 export const trackFieldDictionary: Record<keyof TrackDto, string> = {
   Album: "Album",
@@ -27,4 +27,16 @@ export const trackFieldDictionary: Record<keyof TrackDto, string> = {
   TrackCount: "Track Count",
   TrackNumber: "Track Number",
   Year: "Year",
+};
+
+export const sortFieldDictionary: Record<SortFieldDto, string> = {
+  Album: "Album",
+  Artist: "Artist",
+  DateAdded: "Date Added",
+  Genre: "Genre",
+  LastPlayed: "Last Played",
+  Name: "Name",
+  PlayCount: "Play Count",
+  Random: "Random",
+  Rating: "Rating",
 };
