@@ -2,10 +2,6 @@ import { FunctionComponent } from "react";
 import {
   BooleanRuleDto,
   DictionaryFieldsDto,
-  iCloudStatusDto,
-  LocationDto,
-  LoveDto,
-  MediaDto,
   OperatorDto,
   SignDto,
 } from "@dtos";
@@ -15,6 +11,12 @@ import { Rating } from "@root/dtos/Rating.ts";
 import { RatingField } from "@components/fields/RatingField.tsx";
 import { TextField } from "@components/fields/TextField.tsx";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
+import {
+  iCloudStatusDictionary,
+  locationDictionary,
+  loveDictionary,
+  mediaDictionary,
+} from "@utils/displayDictionaries.ts";
 
 type ValueRule = Exclude<RuleDto, BooleanRuleDto>;
 
@@ -98,14 +100,16 @@ const isTwoValueOperator = (operator: OperatorDto) => {
   }
 };
 
-/** The values that a rule about each dictionary field can be. These are the strings that the rule stores. */
-const DICTIONARY_VALUES = {
-  [DictionaryFieldsDto.MediaKind]: Object.values(MediaDto),
-  [DictionaryFieldsDto.Location]: Object.values(LocationDto),
-  [DictionaryFieldsDto.iCloudStatus]: Object.values(iCloudStatusDto),
-  [DictionaryFieldsDto.Love]: Object.values(LoveDto),
-  [DictionaryFieldsDto.AlbumLove]: Object.values(LoveDto),
-} satisfies Record<DictionaryFieldsDto, readonly string[]>;
+const DICTIONARY_OPTIONS: Record<
+  DictionaryFieldsDto,
+  Record<string, string>
+> = {
+  [DictionaryFieldsDto.MediaKind]: mediaDictionary,
+  [DictionaryFieldsDto.Location]: locationDictionary,
+  [DictionaryFieldsDto.iCloudStatus]: iCloudStatusDictionary,
+  [DictionaryFieldsDto.Love]: loveDictionary,
+  [DictionaryFieldsDto.AlbumLove]: loveDictionary,
+};
 
 function ValueEditor({
   rule,
@@ -144,7 +148,7 @@ function ValueEditor({
         <SelectField
           className="inline"
           value={rule.ValueA}
-          options={DICTIONARY_VALUES[rule.Field]}
+          options={DICTIONARY_OPTIONS[rule.Field]}
           onChange={(e) => onChange({ ...rule, ValueA: e.target.value })}
         />
       ) : undefined;
