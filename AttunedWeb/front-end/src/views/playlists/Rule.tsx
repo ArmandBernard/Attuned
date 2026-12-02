@@ -1,4 +1,3 @@
-import { FunctionComponent } from "react";
 import {
   BooleanRuleDto,
   DictionaryFieldsDto,
@@ -16,17 +15,22 @@ import {
   locationDictionary,
   loveDictionary,
   mediaDictionary,
+  ruleFieldDictionary,
+  sentenceCaseDictionary,
 } from "@utils/displayDictionaries.ts";
 
 type ValueRule = Exclude<RuleDto, BooleanRuleDto>;
 
-export const Rule: FunctionComponent<{
+export function Rule({
+  rule,
+  onChange,
+}: {
   rule: RuleDto;
   onChange: (rule: RuleDto) => void;
-}> = ({ rule, onChange }) => {
+}) {
   return (
     <div className="flex-1">
-      {FieldText(rule)}{" "}
+      {sentenceFieldDictionary[rule.Field]}{" "}
       {rule.RuleType === "Boolean" ? (
         BooleanRuleText(rule)
       ) : (
@@ -34,10 +38,7 @@ export const Rule: FunctionComponent<{
       )}
     </div>
   );
-};
-
-const FieldText = (rule: RuleDto) =>
-  rule.RuleType === "Playlist" ? "Playlist" : rule.Field;
+}
 
 const BooleanRuleText = (rule: BooleanRuleDto) =>
   rule.Sign === "Positive" ? "is true" : "is false";
@@ -109,6 +110,11 @@ const DICTIONARY_OPTIONS: Record<
   [DictionaryFieldsDto.iCloudStatus]: iCloudStatusDictionary,
   [DictionaryFieldsDto.Love]: loveDictionary,
   [DictionaryFieldsDto.AlbumLove]: loveDictionary,
+};
+
+const sentenceFieldDictionary: Record<RuleDto["Field"], string> = {
+  ...sentenceCaseDictionary(ruleFieldDictionary),
+  iCloudStatus: "iCloud status",
 };
 
 function ValueEditor({
