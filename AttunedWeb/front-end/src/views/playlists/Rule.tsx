@@ -1,9 +1,4 @@
-import {
-  BooleanRuleDto,
-  DictionaryFieldsDto,
-  OperatorDto,
-  SignDto,
-} from "@dtos";
+import { BooleanRuleDto, OperatorDto, SignDto } from "@dtos";
 import { SelectField } from "@components/fields/SelectField.tsx";
 import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeString.ts";
 import { Rating } from "@root/dtos/Rating.ts";
@@ -11,13 +6,11 @@ import { RatingField } from "@components/fields/RatingField.tsx";
 import { TextField } from "@components/fields/TextField.tsx";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
 import {
-  iCloudStatusDictionary,
-  locationDictionary,
-  loveDictionary,
-  mediaDictionary,
   ruleFieldDictionary,
   sentenceCaseDictionary,
 } from "@utils/displayDictionaries.ts";
+import { DICTIONARY_OPTIONS } from "@views/playlists/dictionaryOptions.ts";
+import { changeRule } from "@views/playlists/changeRule.ts";
 
 type ValueRule = Exclude<RuleDto, BooleanRuleDto>;
 
@@ -30,7 +23,12 @@ export function Rule({
 }) {
   return (
     <div className="flex-1">
-      {sentenceFieldDictionary[rule.Field]}{" "}
+      <SelectField
+        className="inline"
+        value={rule.Field}
+        options={sentenceFieldDictionary}
+        onChange={(e) => onChange(changeRule(rule, e.target.value))}
+      />{" "}
       {rule.RuleType === "Boolean" ? (
         BooleanRuleText(rule)
       ) : (
@@ -99,17 +97,6 @@ const isTwoValueOperator = (operator: OperatorDto) => {
     default:
       operator satisfies never;
   }
-};
-
-const DICTIONARY_OPTIONS: Record<
-  DictionaryFieldsDto,
-  Record<string, string>
-> = {
-  [DictionaryFieldsDto.MediaKind]: mediaDictionary,
-  [DictionaryFieldsDto.Location]: locationDictionary,
-  [DictionaryFieldsDto.iCloudStatus]: iCloudStatusDictionary,
-  [DictionaryFieldsDto.Love]: loveDictionary,
-  [DictionaryFieldsDto.AlbumLove]: loveDictionary,
 };
 
 const sentenceFieldDictionary: Record<RuleDto["Field"], string> = {
