@@ -1,6 +1,6 @@
 import { TrackDto } from "@dtos";
 
-export const trackFieldNameDictionary: Record<keyof TrackDto, string> = {
+export const trackFieldDictionary: Record<keyof TrackDto, string> = {
   Album: "Album",
   AlbumArtist: "Album Artist",
   Artist: "Artist",
