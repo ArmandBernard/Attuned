@@ -6,6 +6,7 @@ import { resolveStateAction } from "@utils/resolveStateAction.ts";
 import { EditingContext } from "@utils/EditingContext.ts";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
 import { defaultRule } from "@views/playlists/defaultRule.ts";
+import { SelectField } from "@components/fields/SelectField.tsx";
 
 const hasRules = (conjunction: ConjunctionDto): boolean =>
   conjunction.Rules.length > 0 || conjunction.SubConjunctions.some(hasRules);
@@ -21,6 +22,13 @@ export const Conjunctions: FunctionComponent<{
   // iTunes nests the rules in groups, so only offer a button next to rules, or on the root when there are none yet
   const canAddRule =
     conjunction.Rules.length > 0 || (isRoot && !hasRules(conjunction));
+
+  function handleChangeType(conjunctionType: ConjunctionTypeDto) {
+    onChange((prev) => ({
+      ...prev,
+      Type: conjunctionType,
+    }));
+  }
 
   function handleAddRule(buttonIndex: number) {
     onChange((prev) => ({
@@ -95,7 +103,13 @@ export const Conjunctions: FunctionComponent<{
       {conjunction.Rules.length > 0 && (
         <>
           <div className="flex gap-2 items-baseline">
-            <div className="flex-1">{conjunction.Type}</div>
+            <div className="flex-1">
+              <SelectField
+                value={conjunction.Type}
+                options={ConjunctionTypeDto}
+                onChange={(e) => handleChangeType(e.target.value)}
+              />
+            </div>
             {editing && (
               <div className="flex gap-2">
                 <Button
