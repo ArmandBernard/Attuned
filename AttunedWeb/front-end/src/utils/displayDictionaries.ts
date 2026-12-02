@@ -1,4 +1,12 @@
-import { LimitUnitsDto, MediaDto, SortFieldDto, TrackDto } from "@dtos";
+import {
+  iCloudStatusDto,
+  LimitUnitsDto,
+  LocationDto,
+  LoveDto,
+  MediaDto,
+  SortFieldDto,
+  TrackDto,
+} from "@dtos";
 import { getEnumEntries } from "@utils/getEnumEntries.ts";
 import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 
@@ -66,6 +74,26 @@ export const mediaDictionary: Record<MediaDto, string> = {
   [MediaDto.BookOrAudiobook]: "book or audiobook",
   [MediaDto.UndesiredMusic]: "undesired music",
   [MediaDto.UndesiredOther]: "undesired other",
+};
+
+export const locationDictionary: Record<LocationDto, string> = {
+  [LocationDto.Computer]: "computer",
+  [LocationDto.iCloud]: "iCloud",
+};
+
+export const iCloudStatusDictionary: Record<iCloudStatusDto, string> = {
+  [iCloudStatusDto.Purchased]: "purchased",
+  [iCloudStatusDto.Matched]: "matched",
+  [iCloudStatusDto.Uploaded]: "uploaded",
+  [iCloudStatusDto.Ineligible]: "ineligible",
+  [iCloudStatusDto.LocalOnly]: "local only",
+  [iCloudStatusDto.Duplicate]: "duplicate",
+};
+
+export const loveDictionary: Record<LoveDto, string> = {
+  [LoveDto.None]: "none",
+  [LoveDto.Loved]: "loved",
+  [LoveDto.Disliked]: "disliked",
 };
 
 export function sentenceCaseDictionary<T extends PropertyKey>(

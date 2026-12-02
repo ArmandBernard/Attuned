@@ -1,5 +1,4 @@
 using AttunedWebApi.CodeGen;
-using Reinforced.Typings.Attributes;
 
 namespace AttunedWebApi.Dtos.FieldValues;
 
@@ -10,6 +9,6 @@ public enum iCloudStatusDto
     Matched,
     Uploaded,
     Ineligible,
-    [TsValue(Initializer = "Local Only")] LocalOnly,
+    LocalOnly,
     Duplicate,
 }
