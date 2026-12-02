@@ -5,6 +5,7 @@ import {
   useContext,
 } from "react";
 import { EditingContext } from "@utils/EditingContext.ts";
+import { getEnumEntries } from "@utils/getEnumEntries.ts";
 
 /**
  * A change event whose target's value is one of the options, rather than any string
@@ -24,7 +25,7 @@ export function SelectField<T extends string>({
   ...props
 }: Omit<SelectHTMLAttributes<HTMLSelectElement>, "onChange" | "value"> & {
   value: T | undefined;
-  options: readonly T[];
+  options: readonly T[] | Record<T, string>;
   onChange: (e: SelectChangeEvent<T>) => void;
 }) {
   const [editing] = useContext(EditingContext);
@@ -32,6 +33,10 @@ export function SelectField<T extends string>({
   if (!editing) {
     return <div className={["py-px", className].join(" ")}>{value}</div>;
   }
+
+  const optionsArray: readonly T[] | readonly [T, string][] = isArray(options)
+    ? options
+    : getEnumEntries(options);
 
   return (
     <select
@@ -41,11 +46,28 @@ export function SelectField<T extends string>({
       // the DOM says the value is a string. It is one of the options, as those are all that the select has.
       onChange={onChange as unknown as ChangeEventHandler<HTMLSelectElement>}
     >
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {option}
-        </option>
-      ))}
+      {optionsArray.map((option) => {
+        if (typeof option === "string") {
+          return (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          );
+        }
+
+        const [value, label] = option;
+
+        return (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        );
+      })}
     </select>
   );
+}
+
+// Array.isArray doesn't narrow away readonly arrays, so use our own guard
+function isArray<T>(options: readonly T[] | object): options is readonly T[] {
+  return Array.isArray(options);
 }
