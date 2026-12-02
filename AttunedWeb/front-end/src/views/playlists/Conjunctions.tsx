@@ -13,8 +13,9 @@ const hasRules = (conjunction: ConjunctionDto): boolean =>
 export const Conjunctions: FunctionComponent<{
   conjunction: ConjunctionDto;
   onChange: Dispatch<SetStateAction<ConjunctionDto>>;
+  onDelete?: () => void;
   isRoot?: boolean;
-}> = ({ conjunction, onChange, isRoot = true }) => {
+}> = ({ conjunction, onChange, onDelete, isRoot = true }) => {
   const [editing] = useContext(EditingContext);
 
   // iTunes nests the rules in groups, so only offer a button next to rules, or on the root when there are none yet
@@ -29,6 +30,30 @@ export const Conjunctions: FunctionComponent<{
         defaultRule,
         ...prev.Rules.slice(buttonIndex + 1),
       ],
+    }));
+  }
+
+  function handleDeleteRule(buttonIndex: number) {
+    const remaining = {
+      ...conjunction,
+      Rules: conjunction.Rules.filter((_, index) => index !== buttonIndex),
+    };
+
+    if (onDelete && !hasRules(remaining)) {
+      onDelete();
+      return;
+    }
+
+    onChange((prev) => ({
+      ...prev,
+      Rules: prev.Rules.filter((_, index) => index !== buttonIndex),
+    }));
+  }
+
+  function handleDeleteSubConjunction(index: number) {
+    onChange((prev) => ({
+      ...prev,
+      SubConjunctions: prev.SubConjunctions.filter((_, j) => j !== index),
     }));
   }
 
@@ -72,15 +97,25 @@ export const Conjunctions: FunctionComponent<{
           {conjunction.Type}
           <div className="flex flex-col gap-2">
             <ul className="flex flex-col gap-2">
-              {conjunction.Rules.map((x, ruleIndex) => (
+              {conjunction.Rules.map((rule, ruleIndex) => (
                 <li
                   key={ruleIndex}
-                  className="ml-8 border p-2 rounded-md border-text-color flex items-baseline"
+                  className="ml-8 border p-2 rounded-md border-text-color flex items-baseline gap-2"
                 >
                   <Rule
-                    rule={x}
+                    rule={rule}
                     onChange={(rule) => handleChangeRule(rule, ruleIndex)}
                   />
+                  {editing && (
+                    <div className="flex gap-2">
+                      <Button
+                        variant="secondary"
+                        onClick={() => handleDeleteRule(ruleIndex)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  )}
                   {editing && canAddRule && (
                     <div className="flex gap-2">
                       <Button
@@ -107,6 +142,7 @@ export const Conjunctions: FunctionComponent<{
               onChange={(action) =>
                 handleChangeSubConjunction(action, conjunctionIndex)
               }
+              onDelete={() => handleDeleteSubConjunction(conjunctionIndex)}
             />
           </li>
         ))}
