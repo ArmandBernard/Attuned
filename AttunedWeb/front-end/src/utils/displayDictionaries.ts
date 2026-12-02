@@ -1,4 +1,4 @@
-import { LimitUnitsDto, SortFieldDto, TrackDto } from "@dtos";
+import { LimitUnitsDto, MediaDto, SortFieldDto, TrackDto } from "@dtos";
 import { getEnumEntries } from "@utils/getEnumEntries.ts";
 import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 
@@ -49,6 +49,23 @@ export const limitUnitsDictionary: Record<LimitUnitsDto, string> = {
   Items: "items",
   MB: "MB",
   Minutes: "minutes",
+};
+
+export const mediaDictionary: Record<MediaDto, string> = {
+  [MediaDto.Music]: "music",
+  [MediaDto.Movie]: "movie",
+  [MediaDto.Podcast]: "podcast",
+  [MediaDto.Audiobook]: "audiobook",
+  [MediaDto.MusicVideo]: "music video",
+  [MediaDto.TvShow]: "TV show",
+  [MediaDto.HomeVideo]: "home video",
+  [MediaDto.iTunesExtras]: "iTunes extras",
+  [MediaDto.VoiceMemo]: "voice memo",
+  [MediaDto.iTunesU]: "iTunes U",
+  [MediaDto.Book]: "book",
+  [MediaDto.BookOrAudiobook]: "book or audiobook",
+  [MediaDto.UndesiredMusic]: "undesired music",
+  [MediaDto.UndesiredOther]: "undesired other",
 };
 
 export function sentenceCaseDictionary<T extends PropertyKey>(
