@@ -30,13 +30,17 @@ export function SelectField<T extends string>({
 }) {
   const [editing] = useContext(EditingContext);
 
-  if (!editing) {
-    return <div className={["py-px", className].join(" ")}>{value}</div>;
-  }
-
   const optionsArray: readonly T[] | readonly [T, string][] = isArray(options)
     ? options
     : getEnumEntries(options);
+
+  if (!editing) {
+    // show the label of the value, as the select would
+    const label =
+      value === undefined || isArray(options) ? value : options[value];
+
+    return <div className={["py-px", className].join(" ")}>{label}</div>;
+  }
 
   return (
     <select
