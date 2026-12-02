@@ -94,7 +94,19 @@ export const Conjunctions: FunctionComponent<{
     <div className="flex flex-col gap-2">
       {conjunction.Rules.length > 0 && (
         <>
-          {conjunction.Type}
+          <div className="flex gap-2">
+            <div className="flex-1">{conjunction.Type}</div>
+            {editing && (
+              <div className="flex gap-2">
+                <Button
+                  variant="secondary"
+                  onClick={() => onDelete && onDelete()}
+                >
+                  Delete
+                </Button>
+              </div>
+            )}
+          </div>
           <div className="flex flex-col gap-2">
             <ul className="flex flex-col gap-2">
               {conjunction.Rules.map((rule, ruleIndex) => (
