@@ -116,6 +116,7 @@ function PlaylistDetailsContents({
                   : previous;
               })
             }
+            isRoot={true}
           />
         </div>
       )}
