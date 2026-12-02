@@ -119,7 +119,7 @@ export interface IntRuleDto
 }
 export interface PlaylistRuleDto
 {
-	FieldDto: PlaylistFieldsDto;
+	Field: PlaylistFieldsDto;
 	Operator: OperatorDto;
 	Sign: SignDto;
 	ValueA: string;

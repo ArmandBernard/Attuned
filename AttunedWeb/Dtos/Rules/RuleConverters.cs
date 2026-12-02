@@ -23,7 +23,7 @@ public static class RuleConverters
             IntRuleDto rule => new IntRule(rule.Field.ToField(), @operator, sign, rule.ValueA, rule.ValueB),
             RatingRuleDto rule => new IntRule(Enum.Parse<IntFields>(rule.Field), @operator, sign, rule.ValueA,
                 rule.ValueB),
-            PlaylistRuleDto rule => new PlaylistRule(rule.FieldDto.ToField(), @operator, sign, rule.ValueA),
+            PlaylistRuleDto rule => new PlaylistRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
             StringRuleDto rule => new StringRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
             TimeSpanRuleDto rule => new TimeSpanRule(rule.Field.ToField(), @operator, sign, rule.ValueA),
             _ => throw new ArgumentOutOfRangeException(nameof(iRuleDto))
