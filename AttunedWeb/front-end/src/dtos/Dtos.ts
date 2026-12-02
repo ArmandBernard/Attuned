@@ -222,7 +222,7 @@ export enum iCloudStatusDto {
 	Matched = "Matched",
 	Uploaded = "Uploaded",
 	Ineligible = "Ineligible",
-	LocalOnly = "Local Only",
+	LocalOnly = "LocalOnly",
 	Duplicate = "Duplicate"
 }
 export enum LocationDto {
@@ -239,16 +239,16 @@ export enum MediaDto {
 	Movie = "Movie",
 	Podcast = "Podcast",
 	Audiobook = "Audiobook",
-	MusicVideo = "Music Video",
-	TvShow = "TV Show",
-	HomeVideo = "Home Video",
-	iTunesExtras = "iTunes Extras",
-	VoiceMemo = "Voice Memo",
-	iTunesU = "iTunes U",
+	MusicVideo = "MusicVideo",
+	TvShow = "TvShow",
+	HomeVideo = "HomeVideo",
+	iTunesExtras = "iTunesExtras",
+	VoiceMemo = "VoiceMemo",
+	iTunesU = "iTunesU",
 	Book = "Book",
-	BookOrAudiobook = "Book or Audiobook",
-	UndesiredMusic = "Undesired Music",
-	UndesiredOther = "Undesired Other"
+	BookOrAudiobook = "BookOrAudiobook",
+	UndesiredMusic = "UndesiredMusic",
+	UndesiredOther = "UndesiredOther"
 }
 export enum BoolFieldsDto {
 	HasArtwork = "HasArtwork",
