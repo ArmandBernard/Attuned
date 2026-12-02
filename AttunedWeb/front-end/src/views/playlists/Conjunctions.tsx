@@ -94,7 +94,7 @@ export const Conjunctions: FunctionComponent<{
     <div className="flex flex-col gap-2">
       {conjunction.Rules.length > 0 && (
         <>
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-baseline">
             <div className="flex-1">{conjunction.Type}</div>
             {editing && (
               <div className="flex gap-2">
@@ -145,20 +145,24 @@ export const Conjunctions: FunctionComponent<{
         </>
       )}
 
-      <ul className="flex flex-col gap-4">
-        {conjunction.SubConjunctions.map((subConjunction, conjunctionIndex) => (
-          <li key={conjunctionIndex} className={`${!isRoot ? "ml-8" : ""}`}>
-            <Conjunctions
-              conjunction={subConjunction}
-              isRoot={false}
-              onChange={(action) =>
-                handleChangeSubConjunction(action, conjunctionIndex)
-              }
-              onDelete={() => handleDeleteSubConjunction(conjunctionIndex)}
-            />
-          </li>
-        ))}
-      </ul>
+      {conjunction.SubConjunctions.length > 0 && (
+        <ul className="flex flex-col gap-4">
+          {conjunction.SubConjunctions.map(
+            (subConjunction, conjunctionIndex) => (
+              <li key={conjunctionIndex} className={`${!isRoot ? "ml-8" : ""}`}>
+                <Conjunctions
+                  conjunction={subConjunction}
+                  isRoot={false}
+                  onChange={(action) =>
+                    handleChangeSubConjunction(action, conjunctionIndex)
+                  }
+                  onDelete={() => handleDeleteSubConjunction(conjunctionIndex)}
+                />
+              </li>
+            ),
+          )}
+        </ul>
+      )}
       {editing && canAddRule && (
         <Button
           className="ml-8"
