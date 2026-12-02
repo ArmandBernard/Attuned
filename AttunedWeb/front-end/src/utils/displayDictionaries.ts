@@ -9,6 +9,7 @@ import {
 } from "@dtos";
 import { getEnumEntries } from "@utils/getEnumEntries.ts";
 import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
+import { RuleDto } from "@views/playlists/ruleDto.ts";
 
 export const trackFieldDictionary: Record<keyof TrackDto, string> = {
   Album: "album",
@@ -88,6 +89,59 @@ export const iCloudStatusDictionary: Record<iCloudStatusDto, string> = {
   [iCloudStatusDto.Ineligible]: "ineligible",
   [iCloudStatusDto.LocalOnly]: "local only",
   [iCloudStatusDto.Duplicate]: "duplicate",
+};
+
+export const ruleFieldDictionary: Record<RuleDto["Field"], string> = {
+  Album: "album",
+  AlbumArtist: "album artist",
+  AlbumLove: "album love",
+  AlbumRating: "album rating",
+  Artist: "artist",
+  BitRate: "bit rate",
+  Bpm: "beats per minute",
+  Category: "category",
+  Checked: "checked",
+  Comments: "comments",
+  Compilation: "compilation",
+  Composer: "composer",
+  DateAdded: "date added",
+  DateModified: "date modified",
+  Description: "description",
+  DiskNumber: "disc number",
+  Duration: "time",
+  Genre: "genre",
+  Grouping: "grouping",
+  HasArtwork: "has artwork",
+  Kind: "kind",
+  LastPlayed: "last played",
+  LastSkipped: "last skipped",
+  Location: "location",
+  Love: "love",
+  MediaKind: "media kind",
+  MovementName: "movement name",
+  MovementNumber: "movement number",
+  Name: "name",
+  PlaylistPersistentID: "playlist",
+  Plays: "plays",
+  Podcast: "podcast",
+  Purchased: "purchased",
+  Rating: "rating",
+  SampleRate: "sample rate",
+  Season: "season",
+  Show: "show",
+  Size: "size",
+  Skips: "skips",
+  SortAlbum: "sort album",
+  SortAlbumArtist: "sort album artist",
+  SortArtist: "sort artist",
+  SortComposer: "sort composer",
+  SortName: "sort name",
+  SortShow: "sort show",
+  TrackNumber: "track number",
+  VideoRating: "video rating",
+  Work: "work",
+  Year: "year",
+  iCloudStatus: "iCloud status",
 };
 
 export const loveDictionary: Record<LoveDto, string> = {
