@@ -1,4 +1,5 @@
 import {
+  ConjunctionTypeDto,
   iCloudStatusDto,
   LimitUnitsDto,
   LocationDto,
@@ -10,6 +11,7 @@ import {
 import { getEnumEntries } from "@utils/getEnumEntries.ts";
 import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
+import { MediaFilter } from "@views/playlists/smartRules.ts";
 
 export const trackFieldDictionary: Record<keyof TrackDto, string> = {
   Album: "album",
@@ -148,6 +150,20 @@ export const loveDictionary: Record<LoveDto, string> = {
   [LoveDto.None]: "none",
   [LoveDto.Loved]: "loved",
   [LoveDto.Disliked]: "disliked",
+};
+
+export const mediaFilterDictionary: Record<MediaFilter, string> = {
+  music: "music",
+  movies: "movies",
+  tvShows: "TV shows",
+  podcasts: "podcasts",
+  audiobooks: "audiobooks",
+  allMedia: "all media",
+};
+
+export const conjunctionTypeDictionary: Record<ConjunctionTypeDto, string> = {
+  [ConjunctionTypeDto.And]: "all",
+  [ConjunctionTypeDto.Or]: "any",
 };
 
 export function sentenceCaseDictionary<T extends PropertyKey>(
