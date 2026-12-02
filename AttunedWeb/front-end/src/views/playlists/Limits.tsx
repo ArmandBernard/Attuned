@@ -9,6 +9,11 @@ import {
 import { CheckboxField } from "@components/fields/CheckboxField.tsx";
 import { TextField } from "@components/fields/TextField.tsx";
 import { SelectField } from "@components/fields/SelectField.tsx";
+import {
+  limitUnitsDictionary,
+  sortFieldDictionary,
+} from "@utils/displayDictionaries.ts";
+import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 
 const defaultLimit = {
   IsLimited: true,
@@ -34,6 +39,8 @@ export const Limits: FunctionComponent<{
     }));
   }
 
+  const canHaveSortDirection = playlist.Limit?.SortField !== "Random";
+
   return (
     <>
       <label>
@@ -52,22 +59,26 @@ export const Limits: FunctionComponent<{
         <SelectField
           className="inline"
           value={playlist.Limit?.Units}
-          options={Object.values(LimitUnitsDto)}
+          options={limitUnitsDictionary}
           onChange={(e) => handleModifyLimit({ Units: e.target.value })}
         />{" "}
         selected by{" "}
         <SelectField
           className="inline"
           value={playlist.Limit?.SortField}
-          options={Object.values(SortFieldDto)}
+          options={sortFieldDictionary}
           onChange={(e) => handleModifyLimit({ SortField: e.target.value })}
         />{" "}
-        <SelectField
-          className="inline"
-          value={playlist.Limit?.SortDirection}
-          options={Object.values(SortDirection)}
-          onChange={(e) => handleModifyLimit({ SortDirection: e.target.value })}
-        />
+        {canHaveSortDirection && (
+          <SelectField
+            className="inline"
+            value={playlist.Limit?.SortDirection}
+            options={sortDirectionDictionary}
+            onChange={(e) =>
+              handleModifyLimit({ SortDirection: e.target.value })
+            }
+          />
+        )}
       </label>
       <label>
         <CheckboxField
@@ -91,3 +102,7 @@ export const Limits: FunctionComponent<{
     </>
   );
 };
+
+const sortDirectionDictionary = fromEnumEntries(
+  Object.values(SortDirection).map((v) => [v, v.toLocaleLowerCase()]),
+);
