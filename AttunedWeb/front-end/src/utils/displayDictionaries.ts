@@ -3,45 +3,57 @@ import { getEnumEntries } from "@utils/getEnumEntries.ts";
 import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 
 export const trackFieldDictionary: Record<keyof TrackDto, string> = {
-  Album: "Album",
-  AlbumArtist: "Album Artist",
-  Artist: "Artist",
-  BitRate: "Bit Rate",
-  Bpm: "Beats Per Minute",
-  Composer: "Composer",
-  DateAdded: "Date Added",
-  DateModified: "Date Modified",
-  DiscCount: "Disc Count",
-  DiscNumber: "Disc Number",
-  Genre: "Genre",
-  Id: "Id",
-  Location: "Location",
-  Loved: "Loved",
-  Media: "Media",
-  Name: "Name",
-  PlayCount: "Plays",
-  PlayDate: "Last Played",
-  Rating: "Rating",
-  SampleRate: "Sample Rate",
-  Size: "Size",
-  SkipCount: "Skips",
-  TotalTime: "Time",
-  TrackCount: "Track Count",
-  TrackNumber: "Track Number",
-  Year: "Year",
+  Album: "album",
+  AlbumArtist: "album artist",
+  Artist: "artist",
+  BitRate: "bit rate",
+  Bpm: "beats per minute",
+  Composer: "composer",
+  DateAdded: "date added",
+  DateModified: "date modified",
+  DiscCount: "disc count",
+  DiscNumber: "disc number",
+  Genre: "genre",
+  Id: "id",
+  Location: "location",
+  Loved: "loved",
+  Media: "media",
+  Name: "name",
+  PlayCount: "plays",
+  PlayDate: "last played",
+  Rating: "rating",
+  SampleRate: "sample rate",
+  Size: "size",
+  SkipCount: "skips",
+  TotalTime: "time",
+  TrackCount: "track count",
+  TrackNumber: "track number",
+  Year: "year",
 };
 
 export const sortFieldDictionary: Record<SortFieldDto, string> = {
-  Album: "Album",
-  Artist: "Artist",
-  DateAdded: "Date Added",
-  Genre: "Genre",
-  LastPlayed: "Last Played",
-  Name: "Name",
-  PlayCount: "Play Count",
-  Random: "Random",
-  Rating: "Rating",
+  Album: "album",
+  Artist: "artist",
+  DateAdded: "date added",
+  Genre: "genre",
+  LastPlayed: "last played",
+  Name: "name",
+  PlayCount: "play count",
+  Random: "random",
+  Rating: "rating",
 };
+
+export function sentenceCaseDictionary<T extends PropertyKey>(
+  dictionary: Record<T, string>,
+): Record<T, string> {
+  return fromEnumEntries(
+    getEnumEntries(dictionary).map(([k, v]) => [
+      k,
+      // matches first unicode character
+      v.replace(/^\p{L}/u, (first) => first.toLocaleUpperCase()),
+    ]),
+  );
+}
 
 export function lowerCaseDictionary<T extends PropertyKey>(
   dictionary: Record<T, string>,
