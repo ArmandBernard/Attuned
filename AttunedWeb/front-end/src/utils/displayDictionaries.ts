@@ -1,4 +1,6 @@
 import { SortFieldDto, TrackDto } from "@dtos";
+import { getEnumEntries } from "@utils/getEnumEntries.ts";
+import { fromEnumEntries } from "@utils/fromEnumEntries.ts";
 
 export const trackFieldDictionary: Record<keyof TrackDto, string> = {
   Album: "Album",
@@ -40,3 +42,11 @@ export const sortFieldDictionary: Record<SortFieldDto, string> = {
   Random: "Random",
   Rating: "Rating",
 };
+
+export function lowerCaseDictionary<T extends PropertyKey>(
+  dictionary: Record<T, string>,
+): Record<T, string> {
+  return fromEnumEntries(
+    getEnumEntries(dictionary).map(([k, v]) => [k, v.toLocaleLowerCase()]),
+  );
+}
