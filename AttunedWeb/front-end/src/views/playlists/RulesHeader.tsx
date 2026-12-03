@@ -47,14 +47,14 @@ export function RulesHeader({
   }
 
   return (
-    <div className="flex flex-wrap items-baseline gap-x-2">
+    <div>
       <label>
         <CheckboxField
           checked={!!rules}
           onChange={(e) => onToggle(e.target.checked)}
         />{" "}
         Match
-      </label>
+      </label>{" "}
       {shape && mediaFilter ? (
         <>
           {mediaFilter === CUSTOM_MEDIA_FILTER ? (
@@ -72,8 +72,8 @@ export function RulesHeader({
               options={mediaFilterDictionary}
               onChange={(e) => handleChangeMediaFilter(e.target.value)}
             />
-          )}
-          for
+          )}{" "}
+          for{" "}
           <SelectField
             className="inline"
             // the root is always an AND, it's the group of rules that is all or any
@@ -90,7 +90,7 @@ export function RulesHeader({
                 })),
               );
             }}
-          />
+          />{" "}
           of the following rules:
         </>
       ) : (
