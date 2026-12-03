@@ -50,7 +50,7 @@ export const Limits: FunctionComponent<{
         />{" "}
         Limit to{" "}
         <TextField
-          className="w-16"
+          className="w-16 inline"
           value={playlist.Limit?.Amount}
           onChange={(e) =>
             handleModifyLimit({ Amount: e.target.value as unknown as number })
