@@ -105,12 +105,23 @@ internal static class Program
                 provider.GetRequiredService<IITunesXmlWriter>(),
                 provider.GetRequiredService<ITrackListWriter>(),
                 provider.GetRequiredService<CachingRepository<TrackDto, TrackDetailsDto>>()));
-        builder.Services.AddSingleton<IRepository<PlaylistDto, PlaylistDetailsDto>>(provider =>
+        builder.Services.AddSingleton(provider =>
             new CachingRepository<PlaylistDto, PlaylistDetailsDto>(
                 new PlaylistRepository(provider.GetRequiredService<IITunesXmlReader>(), provider.GetRequiredService<IPlaylistParser>()),
                 new TimeSpan(0, 1, 0)
             )
         );
+        builder.Services.AddSingleton<IRepository<PlaylistDto, PlaylistDetailsDto>>(provider =>
+            provider.GetRequiredService<CachingRepository<PlaylistDto, PlaylistDetailsDto>>());
+
+        builder.Services.AddSingleton<IPlaylistListWriter>(provider =>
+            new PlaylistListWriter(provider.GetRequiredService<IPlaylistParser>()));
+        // writing to playlists has to drop the cached playlist list
+        builder.Services.AddSingleton<IPlaylistWriter>(provider =>
+            new PlaylistWriter(provider.GetRequiredService<IITunesXmlReader>(),
+                provider.GetRequiredService<IITunesXmlWriter>(),
+                provider.GetRequiredService<IPlaylistListWriter>(),
+                provider.GetRequiredService<CachingRepository<PlaylistDto, PlaylistDetailsDto>>()));
 
         var app = builder.Build();
 
