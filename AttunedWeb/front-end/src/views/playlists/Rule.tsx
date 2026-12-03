@@ -135,12 +135,31 @@ function ValueEditor({
       );
     }
     case "Int":
-      return (property === "A" ? rule.ValueA : rule.ValueB)?.toFixed(0);
+      return (
+        <TextField
+          className="inline max-w-32"
+          value={(property === "A" ? rule.ValueA : rule.ValueB)?.toFixed(0)}
+          onChange={(e) => {
+            if (property === "A") {
+              onChange({
+                ...rule,
+                ValueA: e.target.value as unknown as number,
+              });
+            } else {
+              onChange({
+                ...rule,
+                ValueA: e.target.value as unknown as number,
+              });
+            }
+          }}
+        />
+      );
     case "Dictionary":
       return property === "A" ? (
         <SelectField
           className="inline"
           value={rule.ValueA}
+          inputMode="numeric"
           options={DICTIONARY_OPTIONS[rule.Field]}
           onChange={(e) => onChange({ ...rule, ValueA: e.target.value })}
         />
