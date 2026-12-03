@@ -79,14 +79,17 @@ export function RulesHeader({
             // the root is always an AND, it's the group of rules that is all or any
             value={getRulesGroup(shape).Type}
             options={conjunctionTypeDictionary}
-            onChange={(e) =>
+            onChange={(e) => {
+              // read now. The select goes back to its old value once the event is handled, which is before the update
+              const type = e.target.value;
+
               onChange((previous) =>
                 updateRulesGroup(previous, (group) => ({
                   ...group,
-                  Type: e.target.value,
+                  Type: type,
                 })),
-              )
-            }
+              );
+            }}
           />
           of the following rules:
         </>
