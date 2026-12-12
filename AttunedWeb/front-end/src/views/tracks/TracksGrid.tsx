@@ -3,7 +3,10 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { TrackDto } from "@dtos";
 import { GetCellElement } from "./GetCellElement.ts";
 import { CellComponent } from "./cells/CellComponent.ts";
-import { trackFieldNameDictionary } from "./trackFieldNameDictionary.ts";
+import {
+  sentenceCaseDictionary,
+  trackFieldDictionary,
+} from "@utils/displayDictionaries.ts";
 import { FieldCellTypeDictionary } from "./FieldTypeDictionary.ts";
 import { CellTypes } from "./CellTypes.ts";
 import ChevronUpIcon from "@components/icons/ChevronUpIcon.tsx";
@@ -12,6 +15,9 @@ import { TextCell } from "@views/tracks/cells/TextCell.tsx";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import RouteLink from "@components/RouteLink.tsx";
 import { TrackDetails } from "@views/track-details/TrackDetails.tsx";
+
+const sentenceTrackFieldDictionary =
+  sentenceCaseDictionary(trackFieldDictionary);
 
 interface SortOrder {
   field: keyof TrackDto;
@@ -213,7 +219,7 @@ export function TracksGrid({
                   key={field}
                 >
                   <button
-                    aria-label={`sort by ${trackFieldNameDictionary[field]}`}
+                    aria-label={`sort by ${trackFieldDictionary[field]}`}
                     className="flex flex-1 items-center pl-2 gap-2"
                     onClick={() => setSortFieldOrToggleSortDirection(field)}
                   >
@@ -226,7 +232,7 @@ export function TracksGrid({
                         .filter(Boolean)
                         .join(" ")}
                     >
-                      {trackFieldNameDictionary[field]}
+                      {sentenceTrackFieldDictionary[field]}
                     </span>
                     <span
                       className="fill-text-color h-6 w-6 py-1 px-1"

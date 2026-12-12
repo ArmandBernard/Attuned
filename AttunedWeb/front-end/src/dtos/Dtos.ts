@@ -119,7 +119,7 @@ export interface IntRuleDto
 }
 export interface PlaylistRuleDto
 {
-	FieldDto: PlaylistFieldsDto;
+	Field: PlaylistFieldsDto;
 	Operator: OperatorDto;
 	Sign: SignDto;
 	ValueA: string;
@@ -128,7 +128,7 @@ export interface PlaylistRuleDto
 export interface RatingRuleDto
 {
 	RuleType: "Rating";
-	Field: "Rating" | "AlbumRating";
+	Field: RatingFieldsDto;
 	Operator: OperatorDto;
 	Sign: SignDto;
 	ValueA: Rating;
@@ -165,6 +165,13 @@ export interface PlaylistDto
 	Id: number;
 	Name: string;
 	IsSmart: boolean;
+}
+export interface PlaylistPatchDto
+{
+	Name?: string | null;
+	Limit?: LimitDto | null;
+	LiveUpdating?: boolean;
+	Rules?: ConjunctionDto | null;
 }
 export enum OperatorDto {
 	Is = "Is",
@@ -225,7 +232,7 @@ export enum LocationDto {
 export enum LoveDto {
 	None = "None",
 	Loved = "Loved",
-	Dislike = "Dislike"
+	Disliked = "Disliked"
 }
 export enum MediaDto {
 	Music = "Music",
@@ -267,8 +274,6 @@ export enum IntFieldsDto {
 	Compilation = "Compilation",
 	DiskNumber = "DiskNumber",
 	Plays = "Plays",
-	Rating = "Rating",
-	AlbumRating = "AlbumRating",
 	Podcast = "Podcast",
 	SampleRate = "SampleRate",
 	Season = "Season",
@@ -281,6 +286,10 @@ export enum IntFieldsDto {
 }
 export enum PlaylistFieldsDto {
 	PlaylistPersistentID = "PlaylistPersistentID"
+}
+export enum RatingFieldsDto {
+	Rating = "Rating",
+	AlbumRating = "AlbumRating"
 }
 export enum StringFieldsDto {
 	Album = "Album",
@@ -307,7 +316,11 @@ export enum StringFieldsDto {
 }
 export interface ConjunctionDto
 {
-	Type: number;
+	Type: ConjunctionTypeDto;
 	SubConjunctions: ConjunctionDto[];
 	Rules: (BooleanRuleDto | DateRuleDto | DictionaryRuleDto | IntRuleDto | RatingRuleDto | PlaylistRuleDto | StringRuleDto | TimeSpanRuleDto)[];
+}
+export enum ConjunctionTypeDto {
+	And = "And",
+	Or = "Or"
 }

@@ -18,4 +18,13 @@ public readonly struct Option<T>
     public static Option<T> Of(T value) => new(value);
 
     public static implicit operator Option<T>(T value) => Of(value);
+
+    public Option<TOut> Select<TOut>(Func<T, TOut> selector)
+    {
+        if (HasValue)
+        {
+            return selector(Value);
+        }
+        return new Option<TOut>();
+    }
 }

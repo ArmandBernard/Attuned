@@ -3,7 +3,7 @@ using iTunesSmartParser.Data;
 
 namespace iTunesSmartParser.Xml;
 
-public interface IPlaylistWriter
+public interface IPlaylistListWriter
 {
     /// <summary>
     /// Apply a patch to a playlist in the document, in place.
