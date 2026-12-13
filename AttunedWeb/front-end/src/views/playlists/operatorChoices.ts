@@ -1,8 +1,6 @@
-import { BooleanRuleDto, OperatorDto, SignDto } from "@dtos";
+import { OperatorDto, SignDto } from "@dtos";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
 import { operatorDictionary } from "@utils/displayDictionaries.ts";
-
-export type ValueRule = Exclude<RuleDto, BooleanRuleDto>;
 
 /** What a rule says about its field: how it compares it, and whether it is for the comparison or against it */
 export interface OperatorChoice {
@@ -15,22 +13,21 @@ const { Is, Contains, Starts, Ends, Greater, Less, Between } = OperatorDto;
 const numberOperators = [Is, Greater, Less, Between];
 
 /** The operators that iTunes can store for each type of rule, as ConjunctionValidator checks them */
-const operatorsByRuleType: Record<
-  ValueRule["RuleType"],
-  readonly OperatorDto[]
-> = {
-  String: [Is, Contains, Starts, Ends],
-  Int: numberOperators,
-  Date: numberOperators,
-  Rating: numberOperators,
-  TimeSpan: [Between], // "in the last" is stored as a range
-  Dictionary: [Is],
-  Playlist: [Is],
-};
+const operatorsByRuleType: Record<RuleDto["RuleType"], readonly OperatorDto[]> =
+  {
+    String: [Is, Contains, Starts, Ends],
+    Int: numberOperators,
+    Date: numberOperators,
+    Rating: numberOperators,
+    TimeSpan: [Between], // "in the last" is stored as a range
+    Dictionary: [Is],
+    Boolean: [Is],
+    Playlist: [Is],
+  };
 
 /** Each operator that a type of rule can have, with a choice against it too where that reads differently */
 export function getOperatorChoices(
-  ruleType: ValueRule["RuleType"],
+  ruleType: RuleDto["RuleType"],
 ): OperatorChoice[] {
   return operatorsByRuleType[ruleType].flatMap((Operator) => [
     { Operator, Sign: SignDto.Positive },
@@ -41,7 +38,7 @@ export function getOperatorChoices(
 }
 
 /** The choice that a rule has, which has no sign when the operator reads the same either way */
-export const getOperatorChoice = (rule: ValueRule): OperatorChoice => ({
+export const getOperatorChoice = (rule: RuleDto): OperatorChoice => ({
   Operator: rule.Operator,
   Sign: operatorDictionary[rule.Operator].negative
     ? rule.Sign
@@ -56,9 +53,9 @@ export const isSameChoice = (a: OperatorChoice, b: OperatorChoice) =>
  * that is added and removed as the operator changes.
  */
 export function changeOperator(
-  rule: ValueRule,
+  rule: RuleDto,
   { Operator, Sign }: OperatorChoice,
-): ValueRule {
+): RuleDto {
   switch (rule.RuleType) {
     case "Date":
     case "Int":

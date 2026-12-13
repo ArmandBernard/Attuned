@@ -191,7 +191,15 @@ export const operatorDictionary: Record<
   [OperatorDto.Between]: { positive: "is in the range" },
 };
 
-export const getOperatorText = (operator: OperatorDto, sign: SignDto) => {
+export const getOperatorText = (
+  ruleType: RuleDto["RuleType"],
+  operator: OperatorDto,
+  sign: SignDto,
+) => {
+  if (ruleType === "Boolean") {
+    return sign === "Positive" ? "is true" : "is false";
+  }
+
   const { positive, negative } = operatorDictionary[operator];
 
   return sign === SignDto.Negative ? (negative ?? positive) : positive;

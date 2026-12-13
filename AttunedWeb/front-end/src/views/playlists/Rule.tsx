@@ -11,7 +11,6 @@ import {
 } from "@utils/displayDictionaries.ts";
 import { DICTIONARY_OPTIONS } from "@views/playlists/dictionaryOptions.ts";
 import { changeRule } from "@views/playlists/changeRule.ts";
-import { ValueRule } from "@views/playlists/operatorChoices.ts";
 import { OperatorField } from "@views/playlists/OperatorField.tsx";
 
 export function Rule({
@@ -29,17 +28,21 @@ export function Rule({
         options={sentenceFieldDictionary}
         onChange={(e) => onChange(changeRule(rule, e.target.value))}
       />{" "}
-      {rule.RuleType === "Boolean" ? (
-        BooleanRuleText(rule)
-      ) : (
-        <ValueRuleContents rule={rule} onChange={onChange} />
+      <OperatorField rule={rule} onChange={onChange} />{" "}
+      {rule.RuleType !== "Boolean" && (
+        <>
+          <ValueField rule={rule} property="A" onChange={onChange} />
+          {isTwoValueOperator(rule.Operator) && (
+            <>
+              {" "}
+              and <ValueField rule={rule} property="B" onChange={onChange} />
+            </>
+          )}
+        </>
       )}
     </div>
   );
 }
-
-const BooleanRuleText = (rule: BooleanRuleDto) =>
-  rule.Sign === "Positive" ? "is true" : "is false";
 
 const isTwoValueOperator = (operator: OperatorDto) => {
   switch (operator) {
@@ -57,33 +60,14 @@ const isTwoValueOperator = (operator: OperatorDto) => {
   }
 };
 
-function ValueRuleContents({
-  rule,
-  onChange,
-}: {
-  rule: ValueRule;
-  onChange: (rule: ValueRule) => void;
-}) {
-  return (
-    <>
-      <OperatorField rule={rule} onChange={onChange} />{" "}
-      <ValueEditor rule={rule} property="A" onChange={onChange} />
-      {isTwoValueOperator(rule.Operator) && (
-        <>
-          {" "}
-          and <ValueEditor rule={rule} property="B" onChange={onChange} />
-        </>
-      )}
-    </>
-  );
-}
-
 const sentenceFieldDictionary: Record<RuleDto["Field"], string> = {
   ...sentenceCaseDictionary(ruleFieldDictionary),
   iCloudStatus: "iCloud status",
 };
 
-function ValueEditor({
+type ValueRule = Exclude<RuleDto, BooleanRuleDto>;
+
+function ValueField({
   rule,
   property,
   onChange,

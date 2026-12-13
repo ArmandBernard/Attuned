@@ -65,7 +65,7 @@ export const newRuleFactories: {
   TimeSpan: (field) => ({
     RuleType: "TimeSpan",
     Field: field,
-    Operator: OperatorDto.Is,
+    Operator: OperatorDto.Between,
     Sign: SignDto.Positive,
     ValueA: 0 as TimeSpan,
   }),

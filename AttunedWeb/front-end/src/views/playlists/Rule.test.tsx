@@ -108,7 +108,7 @@ describe("Rule operator", () => {
     expect(screen.getByText(/is in the range/)).toBeTruthy();
   });
 
-  it("is not a dropdown for a boolean rule, which is true or false", () => {
+  it("is a dropdown for a boolean rule, which is true or false", () => {
     renderRule({
       RuleType: "Boolean",
       Field: "HasArtwork" as never,
@@ -116,8 +116,8 @@ describe("Rule operator", () => {
       Sign: SignDto.Positive,
     });
 
-    expect(dropdowns()).toHaveLength(1);
-    expect(screen.getByText(/is true/)).toBeTruthy();
+    expect(dropdowns()[1].selectedOptions[0].text).toBe("is true");
+    expect(labels(dropdowns()[1])).toEqual(["is true", "is false"]);
   });
 
   it("keeps an operator that iTunes wrote but that isn't offered", () => {

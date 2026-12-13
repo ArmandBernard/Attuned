@@ -10,8 +10,8 @@ import {
   changeOperator,
   getOperatorChoice,
   getOperatorChoices,
-  ValueRule,
 } from "@views/playlists/operatorChoices.ts";
+import { RuleDto } from "@views/playlists/ruleDto.ts";
 import { stringRule } from "@views/playlists/testRules.ts";
 import { TimeSpan } from "@root/dtos/TimeSpan.ts";
 
@@ -20,7 +20,7 @@ const { Positive, Negative } = SignDto;
 
 const choice = (Operator: OperatorDto, Sign = Positive) => ({ Operator, Sign });
 
-const intRule = (Operator: OperatorDto, ValueB?: number): ValueRule => ({
+const intRule = (Operator: OperatorDto, ValueB?: number): RuleDto => ({
   RuleType: "Int",
   Field: IntFieldsDto.Bpm,
   Operator,
@@ -31,7 +31,7 @@ const intRule = (Operator: OperatorDto, ValueB?: number): ValueRule => ({
 
 describe("changeOperator", () => {
   it("changes the operator and sign of a string rule, keeping its value", () => {
-    const rule = stringRule("jazz") as ValueRule;
+    const rule = stringRule("jazz");
 
     expect(changeOperator(rule, choice(Starts, Negative))).toEqual({
       ...rule,
@@ -41,7 +41,7 @@ describe("changeOperator", () => {
   });
 
   it("doesn't mutate the passed in rule", () => {
-    const rule = stringRule("jazz") as ValueRule;
+    const rule = stringRule("jazz");
 
     changeOperator(rule, choice(Is));
 
@@ -69,11 +69,11 @@ describe("changeOperator", () => {
   });
 
   it("doesn't give a rule a second value that has none", () => {
-    expect(
-      changeOperator(stringRule("a") as ValueRule, choice(Is)),
-    ).not.toHaveProperty("ValueB");
+    expect(changeOperator(stringRule("a"), choice(Is))).not.toHaveProperty(
+      "ValueB",
+    );
 
-    const timeSpan: ValueRule = {
+    const timeSpan: RuleDto = {
       RuleType: "TimeSpan",
       Field: DateFieldsDto.DateAdded,
       Operator: Between,
@@ -86,7 +86,7 @@ describe("changeOperator", () => {
   });
 
   it("can be changed to every choice that the type of rule is offered", () => {
-    const rule = stringRule("a", StringFieldsDto.Genre) as ValueRule;
+    const rule = stringRule("a", StringFieldsDto.Genre);
 
     for (const offered of getOperatorChoices("String")) {
       expect(getOperatorChoice(changeOperator(rule, offered))).toEqual(offered);

@@ -4,10 +4,10 @@ import {
   getOperatorChoices,
   isSameChoice,
   OperatorChoice,
-  ValueRule,
 } from "@views/playlists/operatorChoices.ts";
 import { getOperatorText } from "@utils/displayDictionaries.ts";
 import { SelectField } from "@components/fields/SelectField.tsx";
+import { RuleDto } from "@views/playlists/ruleDto.ts";
 
 const choiceKey = ({ Operator, Sign }: OperatorChoice) => `${Operator}:${Sign}`;
 
@@ -16,8 +16,8 @@ export function OperatorField({
   rule,
   onChange,
 }: {
-  rule: ValueRule;
-  onChange: (rule: ValueRule) => void;
+  rule: RuleDto;
+  onChange: (rule: RuleDto) => void;
 }) {
   const current = getOperatorChoice(rule);
   const choices = getOperatorChoices(rule.RuleType);
@@ -27,7 +27,7 @@ export function OperatorField({
     : [current, ...choices];
 
   if (offered.length < 2) {
-    return getOperatorText(current.Operator, current.Sign);
+    return getOperatorText(rule.RuleType, current.Operator, current.Sign);
   }
 
   return (
@@ -37,7 +37,7 @@ export function OperatorField({
       options={Object.fromEntries(
         offered.map((choice) => [
           choiceKey(choice),
-          getOperatorText(choice.Operator, choice.Sign),
+          getOperatorText(rule.RuleType, choice.Operator, choice.Sign),
         ]),
       )}
       onChange={(e) => {
@@ -50,4 +50,3 @@ export function OperatorField({
     />
   );
 }
-
