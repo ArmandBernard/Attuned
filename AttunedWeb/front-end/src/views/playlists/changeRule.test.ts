@@ -200,10 +200,10 @@ describe("newRuleFactories", () => {
     }
   });
 
-  it("starts a time span rule at no time", () => {
+  it("starts a time span rule at a day", () => {
     expect(newRuleFactories.TimeSpan(DateFieldsDto.DateAdded)).toMatchObject({
       RuleType: "TimeSpan",
-      ValueA: 0,
+      ValueA: 24 * 60 * 60 * 1000,
     });
   });
 

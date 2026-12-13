@@ -4,6 +4,8 @@ import { TimeSpan } from "@root/dtos/TimeSpan.ts";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
 import { DICTIONARY_OPTIONS } from "@views/playlists/dictionaryOptions.ts";
 
+const DAY = 24 * 60 * 60 * 1000;
+
 type RuleType = RuleDto["RuleType"];
 type RuleOfType<K extends RuleType> = Extract<RuleDto, { RuleType: K }>;
 
@@ -67,6 +69,6 @@ export const newRuleFactories: {
     Field: field,
     Operator: OperatorDto.Between,
     Sign: SignDto.Positive,
-    ValueA: 0 as TimeSpan,
+    ValueA: DAY as TimeSpan,
   }),
 };
