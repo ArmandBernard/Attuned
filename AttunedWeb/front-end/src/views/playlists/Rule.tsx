@@ -1,6 +1,6 @@
 import { BooleanRuleDto, OperatorDto } from "@dtos";
 import { SelectField } from "@components/fields/SelectField.tsx";
-import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeString.ts";
+import { timeSpanToUnitsString } from "@utils/stringFormatters/timeSpanToUnitsString.ts";
 import { Rating } from "@root/dtos/Rating.ts";
 import { RatingField } from "@components/fields/RatingField.tsx";
 import { TextField } from "@components/fields/TextField.tsx";
@@ -85,7 +85,7 @@ function ValueField({
       return value && new Date(value).toLocaleDateString();
     }
     case "TimeSpan":
-      return property === "A" ? timeSpanToTimeString(rule.ValueA) : undefined;
+      return property === "A" ? timeSpanToUnitsString(rule.ValueA) : undefined;
     case "Rating": {
       const value = property === "A" ? rule.ValueA : rule.ValueB;
       return (

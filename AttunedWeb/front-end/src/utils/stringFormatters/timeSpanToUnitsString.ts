@@ -1,0 +1,27 @@
+import { TimeSpan } from "@root/dtos/TimeSpan.ts";
+import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeString.ts";
+
+/** The units that iTunes stores "in the last" in, in seconds, largest first like TimeSpanExtensions.LargestWholeUnit */
+const units = [
+  { name: "month", seconds: 2_628_000 },
+  { name: "week", seconds: 604_800 },
+  { name: "day", seconds: 86_400 },
+];
+
+/**
+ * A time span as a number of days, weeks or months, as iTunes shows "in the last": 14 days is "2 weeks". A time span
+ * that isn't a whole number of any of them is shown as a time, as for the length of a track.
+ */
+export function timeSpanToUnitsString(timeSpan: TimeSpan): string {
+  const seconds = timeSpan / 1000;
+  // find largest whole unit
+  const unit = units.find((x) => seconds > 0 && seconds % x.seconds === 0);
+
+  if (!unit) {
+    return timeSpanToTimeString(timeSpan);
+  }
+
+  const count = seconds / unit.seconds;
+
+  return `${count} ${unit.name}${count === 1 ? "" : "s"}`;
+}
