@@ -55,7 +55,7 @@ describe("Rule operator", () => {
     const { onChange } = renderRule(stringRule("jazz"));
 
     fireEvent.change(dropdowns()[1], {
-      target: { value: `${OperatorDto.Starts}:${SignDto.Negative}` },
+      target: { value: `String:${OperatorDto.Starts}:${SignDto.Negative}` },
     });
 
     expect(onChange).toHaveBeenCalledWith({
@@ -83,7 +83,7 @@ describe("Rule operator", () => {
     });
 
     fireEvent.change(dropdowns()[1], {
-      target: { value: `${OperatorDto.Between}:${SignDto.Positive}` },
+      target: { value: `Int:${OperatorDto.Between}:${SignDto.Positive}` },
     });
 
     expect(onChange).toHaveBeenCalledWith(
@@ -95,17 +95,43 @@ describe("Rule operator", () => {
     );
   });
 
-  it("isn't a dropdown when there is nothing else to choose, as for a time span", () => {
+  it("lets a time span rule be changed to a date rule, and says in the last", () => {
     renderRule({
       RuleType: "TimeSpan",
       Field: DateFieldsDto.DateAdded,
       Operator: OperatorDto.Between,
       Sign: SignDto.Positive,
-      ValueA: 14 as TimeSpan,
+      ValueA: (14 * 86_400_000) as TimeSpan,
     });
 
-    expect(dropdowns()).toHaveLength(1);
-    expect(screen.getByText(/is in the range/)).toBeTruthy();
+    const operator = dropdowns()[1];
+    expect(operator.selectedOptions[0].text).toBe("is in the last");
+    expect(labels(operator)).toContain("is after");
+    expect(screen.getByText(/2 weeks/)).toBeTruthy();
+    expect(screen.queryByText(/ and /)).toBeNull();
+  });
+
+  it("changes a date rule to a time span rule when in the last is chosen", () => {
+    const { onChange } = renderRule({
+      RuleType: "Date",
+      Field: DateFieldsDto.DateAdded,
+      Operator: OperatorDto.Greater,
+      Sign: SignDto.Positive,
+      ValueA: "2020-01-01T00:00:00Z" as never,
+      ValueB: undefined,
+    });
+
+    fireEvent.change(dropdowns()[1], {
+      target: { value: `TimeSpan:${OperatorDto.Between}:${SignDto.Negative}` },
+    });
+
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({
+        RuleType: "TimeSpan",
+        Field: DateFieldsDto.DateAdded,
+        Sign: SignDto.Negative,
+      }),
+    );
   });
 
   it("is a dropdown for a boolean rule, which is true or false", () => {
