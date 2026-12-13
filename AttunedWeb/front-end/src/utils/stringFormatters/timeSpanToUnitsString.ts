@@ -2,16 +2,18 @@ import { TimeSpan } from "@root/dtos/TimeSpan.ts";
 import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeString.ts";
 
 /** The units that iTunes stores "in the last" in, in seconds, largest first like TimeSpanExtensions.LargestWholeUnit */
-const units = [
+export const timeSpanUnits = [
   { name: "month", seconds: 2_628_000 },
   { name: "week", seconds: 604_800 },
   { name: "day", seconds: 86_400 },
-];
+] as const;
 
-export function getTimeSpanUnits(timeSpan: TimeSpan) {
+export type TimeSpanUnit = (typeof timeSpanUnits)[number];
+
+export function getTimeSpanUnits(timeSpan: TimeSpan): TimeSpanUnit | undefined {
   const seconds = timeSpan / 1000;
   // find largest whole unit
-  return units.find((x) => seconds > 0 && seconds % x.seconds === 0);
+  return timeSpanUnits.find((x) => seconds > 0 && seconds % x.seconds === 0);
 }
 
 /**
