@@ -50,7 +50,7 @@ export function TimeSpanField({
   return (
     <>
       <TextField
-        className="inline max-w-20"
+        className="inline max-w-16"
         inputMode="numeric"
         value={draft.count}
         onChange={(e) => change({ ...draft, count: e.target.value.trim() })}
