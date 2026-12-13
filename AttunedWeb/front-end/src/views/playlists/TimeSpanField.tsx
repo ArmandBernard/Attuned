@@ -30,19 +30,22 @@ export function TimeSpanField({
 
   const draftTimeSpan = toTimeSpan(draft);
 
-  // reset field value if a new one gets passed
+  // Fix a desynced draft caused by a new value being passed in
   if (draftTimeSpan !== undefined && draftTimeSpan !== rule.ValueA) {
     setDraft(toDraft(rule.ValueA));
   }
 
-  const change = (next: Draft) => {
+  function change(next: Draft) {
+    // always update the text
     setDraft(next);
 
     const timeSpan = toTimeSpan(next);
+
+    // only onChange if valid timeSpan
     if (timeSpan !== undefined) {
       onChange({ ...rule, ValueA: timeSpan });
     }
-  };
+  }
 
   return (
     <>
@@ -51,6 +54,12 @@ export function TimeSpanField({
         inputMode="numeric"
         value={draft.count}
         onChange={(e) => change({ ...draft, count: e.target.value.trim() })}
+        onBlur={() => {
+          // reset invalid values
+          if (toTimeSpan(draft) === undefined) {
+            setDraft(toDraft(rule.ValueA));
+          }
+        }}
       />{" "}
       <SelectField
         className="inline"
