@@ -9,7 +9,11 @@ import { getOperatorText } from "@utils/displayDictionaries.ts";
 import { SelectField } from "@components/fields/SelectField.tsx";
 import { RuleDto } from "@views/playlists/ruleDto.ts";
 
-const choiceKey = ({ Operator, Sign }: OperatorChoice) => `${Operator}:${Sign}`;
+const choiceKey = ({ RuleType, Operator, Sign }: OperatorChoice) =>
+  `${RuleType}:${Operator}:${Sign}`;
+
+const choiceText = ({ RuleType, Operator, Sign }: OperatorChoice) =>
+  getOperatorText(RuleType, Operator, Sign);
 
 /** How the rule compares its field, which can be changed to any that the type of rule can have */
 export function OperatorField({
@@ -27,7 +31,7 @@ export function OperatorField({
     : [current, ...choices];
 
   if (offered.length < 2) {
-    return getOperatorText(rule.RuleType, current.Operator, current.Sign);
+    return choiceText(current);
   }
 
   return (
@@ -35,10 +39,7 @@ export function OperatorField({
       className="inline"
       value={choiceKey(current)}
       options={Object.fromEntries(
-        offered.map((choice) => [
-          choiceKey(choice),
-          getOperatorText(rule.RuleType, choice.Operator, choice.Sign),
-        ]),
+        offered.map((choice) => [choiceKey(choice), choiceText(choice)]),
       )}
       onChange={(e) => {
         const chosen = offered.find((x) => choiceKey(x) === e.target.value);
