@@ -108,4 +108,74 @@ describe("TimeSpanField", () => {
 
     expect(unit().value).toBe("day");
   });
+
+  describe("when blurred", () => {
+    it("puts back the rule's value in place of an invalid one", () => {
+      const { count, unit, onChange } = renderField(2 * DAY);
+
+      fireEvent.change(count(), { target: { value: "" } });
+      fireEvent.blur(count());
+
+      expect(count().value).toBe("2");
+      expect(unit().value).toBe("day");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("keeps a valid value as it was typed, rather than the largest unit", () => {
+      const { count, unit } = renderField(DAY);
+
+      fireEvent.change(count(), { target: { value: "7" } });
+      fireEvent.blur(count());
+
+      expect(count().value).toBe("7");
+      expect(unit().value).toBe("day");
+    });
+  });
+
+  describe("when given another rule", () => {
+    /** The editor keys rules by position, so a field is given another rule when one before it is deleted */
+    function renderSwappable(first: number) {
+      const onChange = vi.fn();
+      const ui = (ms: number) => (
+        <EditingContext.Provider value={[true, () => {}]}>
+          <TimeSpanField rule={timeSpanRule(ms)} onChange={onChange} />
+        </EditingContext.Provider>
+      );
+      const { rerender } = render(ui(first));
+
+      return {
+        onChange,
+        swapTo: (ms: number) => rerender(ui(ms)),
+        count: () => screen.getByRole<HTMLInputElement>("textbox"),
+        unit: () => screen.getByRole<HTMLSelectElement>("combobox"),
+      };
+    }
+
+    it("shows the new value and unit", () => {
+      const { swapTo, count, unit } = renderSwappable(2 * DAY);
+
+      swapTo(3 * 7 * DAY);
+
+      expect(count().value).toBe("3");
+      expect(unit().value).toBe("week");
+    });
+
+    it("shows the new value after the old one was edited", () => {
+      const { swapTo, count, unit } = renderSwappable(DAY);
+
+      fireEvent.change(count(), { target: { value: "5" } });
+      swapTo(2 * 2_628_000_000);
+
+      expect(count().value).toBe("2");
+      expect(unit().value).toBe("month");
+    });
+
+    it("doesn't emit anything for a value that it was given", () => {
+      const { swapTo, onChange } = renderSwappable(DAY);
+
+      swapTo(14 * DAY);
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
 });
