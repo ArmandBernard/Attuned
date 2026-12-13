@@ -191,6 +191,14 @@ export const operatorDictionary: Record<
   [OperatorDto.Between]: { positive: "is in the range" },
 };
 
+/** The operators that dates say differently to other things that can be compared */
+const dateOperatorDictionary: Partial<
+  Record<OperatorDto, { positive: string; negative?: string }>
+> = {
+  [OperatorDto.Greater]: { positive: "is after" },
+  [OperatorDto.Less]: { positive: "is before" },
+};
+
 export const getOperatorText = (
   ruleType: RuleDto["RuleType"],
   operator: OperatorDto,
@@ -200,7 +208,13 @@ export const getOperatorText = (
     return sign === "Positive" ? "is true" : "is false";
   }
 
-  const { positive, negative } = operatorDictionary[operator];
+  if (ruleType === "TimeSpan") {
+    return sign === SignDto.Negative ? "is not in the last" : "is in the last";
+  }
+
+  const { positive, negative } =
+    (ruleType === "Date" && dateOperatorDictionary[operator]) ||
+    operatorDictionary[operator];
 
   return sign === SignDto.Negative ? (negative ?? positive) : positive;
 };

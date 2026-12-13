@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ConjunctionTypeDto } from "@dtos";
+import { ConjunctionTypeDto, OperatorDto, SignDto } from "@dtos";
 import {
   conjunctionTypeDictionary,
+  getOperatorText,
   lowerCaseDictionary,
   mediaFilterDictionary,
   ruleFieldDictionary,
@@ -99,5 +100,31 @@ describe("getEnumEntries, getEnumKeys and fromEnumEntries", () => {
 
   it("accepts any iterable of entries", () => {
     expect(fromEnumEntries(new Map([["x", true]]))).toEqual({ x: true });
+  });
+});
+
+describe("getOperatorText", () => {
+  it("says in the last for a time span rule", () => {
+    expect(
+      getOperatorText("TimeSpan", OperatorDto.Between, SignDto.Positive),
+    ).toBe("is in the last");
+    expect(
+      getOperatorText("TimeSpan", OperatorDto.Between, SignDto.Negative),
+    ).toBe("is not in the last");
+  });
+
+  it("says after and before for a date rule", () => {
+    expect(getOperatorText("Date", OperatorDto.Greater, SignDto.Positive)).toBe(
+      "is after",
+    );
+    expect(getOperatorText("Date", OperatorDto.Less, SignDto.Positive)).toBe(
+      "is before",
+    );
+  });
+
+  it("says greater and less than for a number rule", () => {
+    expect(getOperatorText("Int", OperatorDto.Greater, SignDto.Positive)).toBe(
+      "is greater than",
+    );
   });
 });
