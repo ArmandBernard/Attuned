@@ -1,6 +1,5 @@
 import { BooleanRuleDto, OperatorDto } from "@dtos";
 import { SelectField } from "@components/fields/SelectField.tsx";
-import { timeSpanToUnitsString } from "@utils/stringFormatters/timeSpanToUnitsString.ts";
 import { Rating } from "@root/dtos/Rating.ts";
 import { RatingField } from "@components/fields/RatingField.tsx";
 import { TextField } from "@components/fields/TextField.tsx";
@@ -12,6 +11,7 @@ import {
 import { DICTIONARY_OPTIONS } from "@views/playlists/dictionaryOptions.ts";
 import { changeRule } from "@views/playlists/changeRule.ts";
 import { OperatorField } from "@views/playlists/OperatorField.tsx";
+import { TimeSpanField } from "@views/playlists/TimeSpanField.tsx";
 
 export function Rule({
   rule,
@@ -85,7 +85,7 @@ function ValueField({
       return value && new Date(value).toLocaleDateString();
     }
     case "TimeSpan":
-      return property === "A" ? timeSpanToUnitsString(rule.ValueA) : undefined;
+      return <TimeSpanField rule={rule} onChange={onChange} />;
     case "Rating": {
       const value = property === "A" ? rule.ValueA : rule.ValueB;
       return (

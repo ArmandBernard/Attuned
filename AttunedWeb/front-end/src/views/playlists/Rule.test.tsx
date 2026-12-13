@@ -107,7 +107,8 @@ describe("Rule operator", () => {
     const operator = dropdowns()[1];
     expect(operator.selectedOptions[0].text).toBe("is in the last");
     expect(labels(operator)).toContain("is after");
-    expect(screen.getByText(/2 weeks/)).toBeTruthy();
+    expect(screen.getByDisplayValue("2")).toBeTruthy();
+    expect(screen.getByDisplayValue("weeks")).toBeTruthy();
     expect(screen.queryByText(/ and /)).toBeNull();
   });
 
