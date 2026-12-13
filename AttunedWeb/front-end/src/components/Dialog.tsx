@@ -37,7 +37,7 @@ type DialogProps = HTMLAttributes<HTMLElement> & {
  */
 export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(
   (props, ref) => {
-    const { show, children, ...rest } = props;
+    const { show, children, onClose, closeOnBackgroundClick, ...rest } = props;
 
     const innerRef = useRef<HTMLDialogElement>(null);
 
@@ -56,9 +56,15 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(
         {...rest}
         className={"overscroll-contain " + props.className}
         ref={innerRef}
+        // React bubbles close through the component tree, so a dialog inside this one would close this one too
+        onClose={(e) => {
+          if (e.target === innerRef.current) {
+            onClose();
+          }
+        }}
         onClick={(e) => {
-          if (props.closeOnBackgroundClick && e.target === innerRef.current) {
-            props.onClose();
+          if (closeOnBackgroundClick && e.target === innerRef.current) {
+            onClose();
           }
         }}
       >
