@@ -8,19 +8,24 @@ const units = [
   { name: "day", seconds: 86_400 },
 ];
 
+export function getTimeSpanUnits(timeSpan: TimeSpan) {
+  const seconds = timeSpan / 1000;
+  // find largest whole unit
+  return units.find((x) => seconds > 0 && seconds % x.seconds === 0);
+}
+
 /**
  * A time span as a number of days, weeks or months, as iTunes shows "in the last": 14 days is "2 weeks". A time span
  * that isn't a whole number of any of them is shown as a time, as for the length of a track.
  */
 export function timeSpanToUnitsString(timeSpan: TimeSpan): string {
-  const seconds = timeSpan / 1000;
-  // find largest whole unit
-  const unit = units.find((x) => seconds > 0 && seconds % x.seconds === 0);
+  const unit = getTimeSpanUnits(timeSpan);
 
   if (!unit) {
     return timeSpanToTimeString(timeSpan);
   }
 
+  const seconds = timeSpan / 1000;
   const count = seconds / unit.seconds;
 
   return `${count} ${unit.name}${count === 1 ? "" : "s"}`;
