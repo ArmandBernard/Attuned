@@ -207,6 +207,13 @@ describe("newRuleFactories", () => {
     });
   });
 
+  // iTunes only stores these as a range, and a rule with any other operator is rejected when saved
+  it("gives a time span rule the operator that it can be stored with", () => {
+    expect(newRuleFactories.TimeSpan(DateFieldsDto.DateAdded).Operator).toBe(
+      OperatorDto.Between,
+    );
+  });
+
   it("makes a new rule each time", () => {
     expect(newRuleFactories.Int(IntFieldsDto.Bpm)).not.toBe(
       newRuleFactories.Int(IntFieldsDto.Bpm),

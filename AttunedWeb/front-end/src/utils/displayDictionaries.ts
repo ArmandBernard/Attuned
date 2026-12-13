@@ -5,6 +5,8 @@ import {
   LocationDto,
   LoveDto,
   MediaDto,
+  OperatorDto,
+  SignDto,
   SortFieldDto,
   TrackDto,
 } from "@dtos";
@@ -164,6 +166,35 @@ export const mediaFilterDictionary: Record<MediaFilter, string> = {
 export const conjunctionTypeDictionary: Record<ConjunctionTypeDto, string> = {
   [ConjunctionTypeDto.And]: "all",
   [ConjunctionTypeDto.Or]: "any",
+};
+
+/**
+ * How a rule says its operator, by whether the rule is for what the operator says or against it. Some operators read
+ * the same either way, as iTunes only has "is greater than", and those only have a positive.
+ */
+export const operatorDictionary: Record<
+  OperatorDto,
+  { positive: string; negative?: string }
+> = {
+  [OperatorDto.Is]: { positive: "is", negative: "is not" },
+  [OperatorDto.Contains]: {
+    positive: "contains",
+    negative: "does not contain",
+  },
+  [OperatorDto.Starts]: {
+    positive: "starts with",
+    negative: "does not start with",
+  },
+  [OperatorDto.Ends]: { positive: "ends with", negative: "does not end with" },
+  [OperatorDto.Greater]: { positive: "is greater than" },
+  [OperatorDto.Less]: { positive: "is less than" },
+  [OperatorDto.Between]: { positive: "is in the range" },
+};
+
+export const getOperatorText = (operator: OperatorDto, sign: SignDto) => {
+  const { positive, negative } = operatorDictionary[operator];
+
+  return sign === SignDto.Negative ? (negative ?? positive) : positive;
 };
 
 export function sentenceCaseDictionary<T extends PropertyKey>(

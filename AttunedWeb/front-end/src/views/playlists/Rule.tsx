@@ -1,4 +1,4 @@
-import { BooleanRuleDto, OperatorDto, SignDto } from "@dtos";
+import { BooleanRuleDto, OperatorDto } from "@dtos";
 import { SelectField } from "@components/fields/SelectField.tsx";
 import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeString.ts";
 import { Rating } from "@root/dtos/Rating.ts";
@@ -11,8 +11,8 @@ import {
 } from "@utils/displayDictionaries.ts";
 import { DICTIONARY_OPTIONS } from "@views/playlists/dictionaryOptions.ts";
 import { changeRule } from "@views/playlists/changeRule.ts";
-
-type ValueRule = Exclude<RuleDto, BooleanRuleDto>;
+import { ValueRule } from "@views/playlists/operatorChoices.ts";
+import { OperatorField } from "@views/playlists/OperatorField.tsx";
 
 export function Rule({
   rule,
@@ -41,48 +41,6 @@ export function Rule({
 const BooleanRuleText = (rule: BooleanRuleDto) =>
   rule.Sign === "Positive" ? "is true" : "is false";
 
-function ValueRuleContents({
-  rule,
-  onChange,
-}: {
-  rule: ValueRule;
-  onChange: (rule: ValueRule) => void;
-}) {
-  return (
-    <>
-      {GetValueRuleOperatorText(rule.Operator, rule.Sign)}{" "}
-      <ValueEditor rule={rule} property="A" onChange={onChange} />
-      {isTwoValueOperator(rule.Operator) && (
-        <>
-          {" "}
-          and <ValueEditor rule={rule} property="B" onChange={onChange} />
-        </>
-      )}
-    </>
-  );
-}
-
-const GetValueRuleOperatorText = (operator: OperatorDto, sign: SignDto) => {
-  switch (operator) {
-    case OperatorDto.Is:
-      return sign === SignDto.Positive ? "is" : "is not";
-    case OperatorDto.Contains:
-      return sign === SignDto.Positive ? "contains" : "does not contain";
-    case OperatorDto.Starts:
-      return sign === SignDto.Positive ? "starts with" : "does not start with";
-    case OperatorDto.Ends:
-      return sign === SignDto.Positive ? "ends with" : "does not end with";
-    case OperatorDto.Greater:
-      return "is greater than";
-    case OperatorDto.Less:
-      return "is less than";
-    case OperatorDto.Between:
-      return "is in the range";
-    default:
-      operator satisfies never;
-  }
-};
-
 const isTwoValueOperator = (operator: OperatorDto) => {
   switch (operator) {
     case OperatorDto.Between:
@@ -98,6 +56,27 @@ const isTwoValueOperator = (operator: OperatorDto) => {
       operator satisfies never;
   }
 };
+
+function ValueRuleContents({
+  rule,
+  onChange,
+}: {
+  rule: ValueRule;
+  onChange: (rule: ValueRule) => void;
+}) {
+  return (
+    <>
+      <OperatorField rule={rule} onChange={onChange} />{" "}
+      <ValueEditor rule={rule} property="A" onChange={onChange} />
+      {isTwoValueOperator(rule.Operator) && (
+        <>
+          {" "}
+          and <ValueEditor rule={rule} property="B" onChange={onChange} />
+        </>
+      )}
+    </>
+  );
+}
 
 const sentenceFieldDictionary: Record<RuleDto["Field"], string> = {
   ...sentenceCaseDictionary(ruleFieldDictionary),
