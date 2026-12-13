@@ -32,7 +32,7 @@ export function Rule({
       {rule.RuleType !== "Boolean" && (
         <>
           <ValueField rule={rule} property="A" onChange={onChange} />
-          {isTwoValueOperator(rule.Operator) && (
+          {isTwoValueRule(rule) && (
             <>
               {" "}
               and <ValueField rule={rule} property="B" onChange={onChange} />
@@ -44,10 +44,13 @@ export function Rule({
   );
 }
 
-const isTwoValueOperator = (operator: OperatorDto) => {
-  switch (operator) {
+const isTwoValueRule = (rule: RuleDto) => {
+  const { Operator, RuleType } = rule;
+
+  switch (Operator) {
     case OperatorDto.Between:
-      return true;
+      /* timespans are stored as ranges, but have only one value */
+      return RuleType !== "TimeSpan";
     case OperatorDto.Is:
     case OperatorDto.Contains:
     case OperatorDto.Starts:
@@ -56,7 +59,7 @@ const isTwoValueOperator = (operator: OperatorDto) => {
     case OperatorDto.Less:
       return false;
     default:
-      operator satisfies never;
+      Operator satisfies never;
   }
 };
 
