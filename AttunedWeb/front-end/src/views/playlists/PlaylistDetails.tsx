@@ -15,6 +15,8 @@ import {
   newSmartRules,
   updateRulesGroup,
 } from "@views/playlists/isTopLevelShape.ts";
+import { CantEditDialog } from "@components/CantEditDialog.tsx";
+import { useIsReadonlyMode } from "@utils/useIsReadonlyMode.ts";
 
 interface PlaylistDetailsProps {
   playlist: PlaylistDetailsDto;
@@ -28,6 +30,16 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
   onClose,
 }) => {
   const [editing, setEditing] = useState(false);
+  const readonly = useIsReadonlyMode();
+  const [cantEditOpen, setCantEditOpen] = useState(false);
+
+  function handleEditClick() {
+    if (readonly) {
+      setCantEditOpen(true);
+    } else {
+      setEditing(true);
+    }
+  }
 
   function handleClose() {
     setEditing(false);
@@ -47,11 +59,16 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
             <IconButton
               aria-label="Edit"
               title="Edit"
-              onClick={() => setEditing(true)}
+              onClick={handleEditClick}
             >
               <EditIcon />
             </IconButton>
           )}
+          <CantEditDialog
+            show={cantEditOpen}
+            noun="playlists"
+            onClose={() => setCantEditOpen(false)}
+          />
           <IconButton aria-label="Close" title="Close" onClick={handleClose}>
             <CloseIcon />
           </IconButton>
