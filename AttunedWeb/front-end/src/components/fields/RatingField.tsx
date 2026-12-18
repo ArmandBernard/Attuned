@@ -26,7 +26,14 @@ export function RatingField({
     return <ReadonlyRating value={value} className="h-6.5" />;
   }
 
-  return <RatingInput value={value} onChange={onChange} label={label} />;
+  return (
+    <RatingInput
+      className="align-middle"
+      value={value}
+      onChange={onChange}
+      label={label}
+    />
+  );
 }
 
 const STARS: Rating[] = [1, 2, 3, 4, 5];
@@ -34,11 +41,13 @@ const STARS: Rating[] = [1, 2, 3, 4, 5];
 function RatingInput({
   value,
   onChange,
+  className,
   label = "Rating",
 }: {
   value: Rating;
   onChange: (value: Rating) => void;
   label?: string;
+  className?: string;
 }) {
   const name = useId();
 
@@ -46,7 +55,7 @@ function RatingInput({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex items-center h-6.5" // match height to text fields
+      className={`inline-flex items-center h-6.5 ${className}`} // match height to text fields
     >
       <RatingOption
         name={name}

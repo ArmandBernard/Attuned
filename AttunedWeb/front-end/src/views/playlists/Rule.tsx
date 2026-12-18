@@ -1,125 +1,145 @@
-import { FunctionComponent, ReactElement } from "react";
-import {
-  BooleanRuleDto,
-  DateRuleDto,
-  DictionaryRuleDto,
-  IntRuleDto,
-  OperatorDto,
-  PlaylistRuleDto,
-  RatingRuleDto,
-  SignDto,
-  StringRuleDto,
-  TimeSpanRuleDto,
-} from "@dtos";
-import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeString.ts";
+import { BooleanRuleDto, OperatorDto } from "@dtos";
+import { SelectField } from "@components/fields/SelectField.tsx";
 import { Rating } from "@root/dtos/Rating.ts";
-import { ReadonlyRating } from "@components/ReadonlyRating.tsx";
+import { RatingField } from "@components/fields/RatingField.tsx";
+import { TextField } from "@components/fields/TextField.tsx";
+import { RuleDto } from "@views/playlists/ruleDto.ts";
+import {
+  ruleFieldDictionary,
+  sentenceCaseDictionary,
+} from "@utils/displayDictionaries.ts";
+import { DICTIONARY_OPTIONS } from "@views/playlists/dictionaryOptions.ts";
+import { changeRule } from "@views/playlists/changeRule.ts";
+import { OperatorField } from "@views/playlists/OperatorField.tsx";
+import { TimeSpanField } from "@views/playlists/TimeSpanField.tsx";
 
-export const Rule: FunctionComponent<{
-  rule:
-    | BooleanRuleDto
-    | DateRuleDto
-    | DictionaryRuleDto
-    | IntRuleDto
-    | RatingRuleDto
-    | PlaylistRuleDto
-    | StringRuleDto
-    | TimeSpanRuleDto;
-}> = ({ rule }) => {
+export function Rule({
+  rule,
+  onChange,
+}: {
+  rule: RuleDto;
+  onChange: (rule: RuleDto) => void;
+}) {
   return (
-    <>
-      {FieldText(rule)}{" "}
-      {rule.RuleType === "Boolean"
-        ? BooleanRuleText(rule)
-        : ValueRuleText(rule)}
-    </>
+    <div className="flex-1">
+      <SelectField
+        className="inline"
+        value={rule.Field}
+        options={sentenceFieldDictionary}
+        onChange={(e) => onChange(changeRule(rule, e.target.value))}
+      />{" "}
+      <OperatorField rule={rule} onChange={onChange} />{" "}
+      {rule.RuleType !== "Boolean" && (
+        <>
+          <ValueField rule={rule} property="A" onChange={onChange} />
+          {isTwoValueRule(rule) && (
+            <>
+              {" "}
+              and <ValueField rule={rule} property="B" onChange={onChange} />
+            </>
+          )}
+        </>
+      )}
+    </div>
   );
-};
+}
 
-const FieldText = (
-  rule:
-    | BooleanRuleDto
-    | DateRuleDto
-    | DictionaryRuleDto
-    | IntRuleDto
-    | RatingRuleDto
-    | PlaylistRuleDto
-    | StringRuleDto
-    | TimeSpanRuleDto,
-) => (rule.RuleType === "Playlist" ? "Playlist" : rule.Field);
+const isTwoValueRule = (rule: RuleDto) => {
+  const { Operator, RuleType } = rule;
 
-const BooleanRuleText = (rule: BooleanRuleDto) =>
-  rule.Sign === "Positive" ? "is true" : "is false";
-
-const ValueRuleText = (
-  rule:
-    | DateRuleDto
-    | DictionaryRuleDto
-    | IntRuleDto
-    | RatingRuleDto
-    | PlaylistRuleDto
-    | StringRuleDto
-    | TimeSpanRuleDto,
-) => (
-  <>
-    {GetValueRuleOperatorText(rule.Operator, rule.Sign)}{" "}
-    {valueFormatter(rule, "A")}
-    {valueFormatter(rule, "B") && <> and {valueFormatter(rule, "B")}</>}
-  </>
-);
-
-const GetValueRuleOperatorText = (operator: OperatorDto, sign: SignDto) => {
-  switch (operator) {
-    case OperatorDto.Is:
-      return sign === SignDto.Positive ? "is" : "is not";
-    case OperatorDto.Contains:
-      return sign === SignDto.Positive ? "contains" : "does not contain";
-    case OperatorDto.Starts:
-      return sign === SignDto.Positive ? "starts with" : "does not start with";
-    case OperatorDto.Ends:
-      return sign === SignDto.Positive ? "ends with" : "does not end with";
-    case OperatorDto.Greater:
-      return "is greater than";
-    case OperatorDto.Less:
-      return "is less than";
+  switch (Operator) {
     case OperatorDto.Between:
-      return "is in the range";
+      /* timespans are stored as ranges, but have only one value */
+      return RuleType !== "TimeSpan";
+    case OperatorDto.Is:
+    case OperatorDto.Contains:
+    case OperatorDto.Starts:
+    case OperatorDto.Ends:
+    case OperatorDto.Greater:
+    case OperatorDto.Less:
+      return false;
     default:
-      operator satisfies never;
+      Operator satisfies never;
   }
 };
 
-const valueFormatter = (
-  rule:
-    | DateRuleDto
-    | DictionaryRuleDto
-    | IntRuleDto
-    | RatingRuleDto
-    | PlaylistRuleDto
-    | StringRuleDto
-    | TimeSpanRuleDto,
-  property: "A" | "B",
-): ReactElement | string | undefined => {
+const sentenceFieldDictionary: Record<RuleDto["Field"], string> = {
+  ...sentenceCaseDictionary(ruleFieldDictionary),
+  iCloudStatus: "iCloud status",
+};
+
+type ValueRule = Exclude<RuleDto, BooleanRuleDto>;
+
+function ValueField({
+  rule,
+  property,
+  onChange,
+}: {
+  rule: ValueRule;
+  property: "A" | "B";
+  onChange: (rule: ValueRule) => void;
+}) {
   switch (rule.RuleType) {
     case "Date": {
       const value = property === "A" ? rule.ValueA : rule.ValueB;
       return value && new Date(value).toLocaleDateString();
     }
     case "TimeSpan":
-      return property === "A" ? timeSpanToTimeString(rule.ValueA) : undefined;
+      return <TimeSpanField rule={rule} onChange={onChange} />;
     case "Rating": {
       const value = property === "A" ? rule.ValueA : rule.ValueB;
-      return value === undefined ? undefined : (
-        <ReadonlyRating value={value as Rating} className="h-5" />
+      return (
+        <RatingField
+          value={value as Rating}
+          onChange={(rating) =>
+            onChange({
+              ...rule,
+              ...(property === "A" ? { ValueA: rating } : { ValueB: rating }),
+            })
+          }
+        />
       );
     }
     case "Int":
-      return (property === "A" ? rule.ValueA : rule.ValueB)?.toFixed(0);
-    case "Playlist":
+      return (
+        <TextField
+          className="inline max-w-32"
+          value={(property === "A" ? rule.ValueA : rule.ValueB)?.toFixed(0)}
+          onChange={(e) => {
+            if (property === "A") {
+              onChange({
+                ...rule,
+                ValueA: e.target.value as unknown as number,
+              });
+            } else {
+              onChange({
+                ...rule,
+                ValueA: e.target.value as unknown as number,
+              });
+            }
+          }}
+        />
+      );
     case "Dictionary":
+      return property === "A" ? (
+        <SelectField
+          className="inline"
+          value={rule.ValueA}
+          inputMode="numeric"
+          options={DICTIONARY_OPTIONS[rule.Field]}
+          onChange={(e) => onChange({ ...rule, ValueA: e.target.value })}
+        />
+      ) : undefined;
+    case "Playlist":
     case "String":
-      return property === "A" ? `"${rule.ValueA}"` : undefined;
+      return property === "A" ? (
+        <TextField
+          className="inline"
+          value={rule.ValueA}
+          onChange={(e) => onChange({ ...rule, ValueA: e.target.value })}
+        />
+      ) : undefined;
     default:
       rule satisfies never;
   }
-};
+}

@@ -119,7 +119,7 @@ public class SmartPlaylistRealLibraryTests
             var path = Path.Combine(directory, "Library.xml");
             File.Copy(LIBRARY, path);
             var doc = await new ITunesXmlReader(path).GetXDocument(CancellationToken.None);
-            var writer = new PlaylistWriter(_parser);
+            var writer = new PlaylistListWriter(_parser);
 
             foreach (var playlist in _playlists)
             {

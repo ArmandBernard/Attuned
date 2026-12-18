@@ -25,7 +25,7 @@ public record PlaylistDetailsDto
             Name = playlist.Name,
             Items = playlist.Items,
             IsSmart = playlist.IsSmart,
-            Limit = playlist.Filters != null ? LimitDto.FromLimit(playlist.Filters.Limit) : null,
+            Limit = playlist.Filters?.Limit.ToDto(),
             RuleConjunction = playlist.Filters?.RuleConjunction?.ToDto(),
             LiveUpdating = playlist.Filters?.LiveUpdating ?? false
         };
