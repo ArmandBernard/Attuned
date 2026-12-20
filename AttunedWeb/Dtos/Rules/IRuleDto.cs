@@ -3,6 +3,7 @@ using AttunedWebApi.Dtos.Logic;
 
 namespace AttunedWebApi.Dtos.Rules;
 
+[JsonConverter(typeof(RuleDtoJsonConverter))]
 [JsonDerivedType(typeof(BooleanRuleDto))]
 [JsonDerivedType(typeof(DateRuleDto))]
 [JsonDerivedType(typeof(DictionaryRuleDto))]

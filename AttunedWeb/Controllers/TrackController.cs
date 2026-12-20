@@ -38,9 +38,7 @@ public class TrackController(IRepository<TrackDto, TrackDetailsDto> trackReposit
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Patch(int id, TrackPatchDto patchDto, CancellationToken token)
     {
-        var patch = patchDto.ToPatch();
-        
-        if (patch.IsEmpty)
+        if (patchDto.IsEmpty)
         {
             // nothing to change, so there is no need to write anything. Just say how the track is.
             var existing = await trackRepository.GetById(id, token);
@@ -48,6 +46,7 @@ public class TrackController(IRepository<TrackDto, TrackDetailsDto> trackReposit
             return existing == null ? NotFound() : Ok(existing);
         }
 
+        var patch = patchDto.ToPatch();
         var track = await trackWriter.Patch(id, patch, token);
 
         return track == null ? NotFound() : Ok(track);

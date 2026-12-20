@@ -8,5 +8,5 @@ export function TextField(props: InputHTMLAttributes<HTMLInputElement>) {
     return <div className={"py-px " + props.className}>{props.value}</div>;
   }
 
-  return <input {...props} className={"border " + props.className} />;
+  return <input {...props} className={"border h-6.5 " + props.className} />;
 }

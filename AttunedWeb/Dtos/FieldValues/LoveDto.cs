@@ -7,5 +7,5 @@ public enum LoveDto
 {
     None,
     Loved,
-    Dislike
+    Disliked
 }
