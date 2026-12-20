@@ -124,7 +124,7 @@ export const Conjunctions: FunctionComponent<{
             {conjunction.Rules.map((rule, ruleIndex) => (
               <li
                 key={ruleIndex}
-                className="border p-2 rounded-md border-text-color flex items-baseline gap-2"
+                className="bg-paper-1 p-2 rounded-md flex items-baseline gap-2"
               >
                 <Rule
                   rule={rule}
