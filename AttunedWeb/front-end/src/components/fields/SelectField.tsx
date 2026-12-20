@@ -46,7 +46,7 @@ export function SelectField<T extends string>({
     <select
       {...props}
       value={value}
-      className={["border h-6.5", className].join(" ")}
+      className={["border border-field-outline h-6.5", className].join(" ")}
       // the DOM says the value is a string. It is one of the options, as those are all that the select has.
       onChange={onChange as unknown as ChangeEventHandler<HTMLSelectElement>}
     >
