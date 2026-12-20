@@ -5,13 +5,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouteMutation } from "@utils/useRouteMutation.ts";
 import { RatingField } from "@components/fields/RatingField.tsx";
 import { Rating } from "@root/dtos/Rating.ts";
-import { getLoveLabel } from "@utils/stringFormatters/getLoveLabel.ts";
-import { LoveStatus } from "@components/icons/LoveStatus.tsx";
 import { ErrorAlert } from "@components/ErrorAlert.tsx";
 import Button from "@components/Button.tsx";
 import { FieldValuePair } from "@components/field-list/FieldValuePair.tsx";
 import { XOfYFieldPair } from "@components/field-list/XOfYFieldPair.tsx";
 import { TextFieldPair } from "@components/field-list/TextFieldPair.tsx";
+import { LoveField } from "@components/fields/LoveField.tsx";
 
 export function TrackDetailsContents({ track }: { track: TrackDto }) {
   const [patchDto, setPatchDto] = useState<TrackPatchDto>({});
@@ -82,12 +81,13 @@ export function TrackDetailsContents({ track }: { track: TrackDto }) {
                 setPatchDto((previous) => ({ ...previous, Rating }))
               }
             />
-            <span className="text-love" aria-label={getLoveLabel(track.Loved)}>
-              <LoveStatus
-                loved={track.Loved}
-                className="w-4 h-4 inline-block"
-              />
-            </span>
+            <LoveField
+              value={modified.Loved}
+              className="inline-block"
+              onChange={(loved) =>
+                setPatchDto((previous) => ({ ...previous, Loved: loved }))
+              }
+            />
           </span>
         </FieldValuePair>
         <FieldValuePair fieldName="Play count">

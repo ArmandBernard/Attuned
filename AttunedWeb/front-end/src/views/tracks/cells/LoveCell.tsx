@@ -1,5 +1,5 @@
 import { CellComponent } from "./CellComponent.ts";
-import { LoveStatus } from "@components/icons/LoveStatus.tsx";
+import { ReadonlyLove } from "@components/ReadonlyLove.tsx";
 
 export const LoveCell: CellComponent<boolean | undefined> = (props) => {
   const { className, value, ...rest } = props;
@@ -8,7 +8,7 @@ export const LoveCell: CellComponent<boolean | undefined> = (props) => {
 
   return (
     <td aria-label={`${value} stars`} className={classNames} {...rest}>
-      <LoveStatus loved={value} className="w-4 h-4 inline-block" />
+      <ReadonlyLove value={value} className="w-4 h-4 inline-block" />
     </td>
   );
 };
