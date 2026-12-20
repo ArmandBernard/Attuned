@@ -89,7 +89,6 @@ export function AlbumsView() {
 
           const search = albumSearchOf(saved);
 
-          // a track on no album is not on this page, so what was open is closed
           void (search.album === undefined
             ? navigate({ to: "/albums", resetScroll: false })
             : navigate({

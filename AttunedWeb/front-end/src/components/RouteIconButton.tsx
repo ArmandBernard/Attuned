@@ -1,8 +1,8 @@
 import { ComponentProps } from "react";
 import { createLink } from "@tanstack/react-router";
 
-// createLink keeps Link's generics, so `to` and `params` stay type-checked. A link that is disabled is given that as
-// `disabled`, but has no href, and so goes nowhere. An anchor has no such attribute, so it is shown as aria-disabled.
+// createLink keeps Link's generics, so `to` and `params` stay type-checked.
+// When disabled, still shows and is focusable.
 const RouteIconButton = createLink(function ({
   className,
   disabled,

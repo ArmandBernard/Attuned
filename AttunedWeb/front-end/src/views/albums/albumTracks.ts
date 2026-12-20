@@ -29,10 +29,7 @@ export const isOnAlbum = (
 ): boolean =>
   albumKey(track.Album, track.AlbumArtist) === albumKey(album, albumArtist);
 
-/**
- * The search that opens the album that a track is on. A track on no album has none to open, so it's left out, and an
- * empty album artist is left out as an address can't tell it from none.
- */
+/** The search that opens the album that a track is on */
 export const albumSearchOf = (
   track: TrackDto,
 ): { album?: string; albumArtist?: string } =>

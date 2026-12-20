@@ -18,10 +18,6 @@ interface TrackDetailProps {
   openedTrackId: number | undefined;
   renderTrackLink: (track: TrackDto) => ReactNode;
   onCloseTrack?: () => void;
-  /**
-   * Called with the open track after an edit to it is saved. The edit can have moved it to another album, which this
-   * would then be showing the wrong one for.
-   */
   onTrackSaved?: (track: TrackDto) => void;
 }
 

@@ -10,8 +10,6 @@ import {
 import { TrackDetails } from "@views/track-details/TrackDetails.tsx";
 import { getTrackWithNeighbours } from "@views/tracks/trackNeighbours.ts";
 
-// getRouteApi avoids importing the route (which would be circular, as the
-// route lazily imports this file).
 const allTracksRouteApi = getRouteApi("/allTracks");
 
 export function AllTracksRouteView() {

@@ -42,8 +42,10 @@ describe("getAlbumTracks", () => {
     ]);
   });
 
-  it("is nothing for an album that there isn't, and undefined while there are no tracks", () => {
+  it("returns an empty array for an album that doesn't exist", () => {
     expect(getAlbumTracks(tracks, "Nope", undefined)).toEqual([]);
+  });
+  it("returns undefined while there are no tracks", () => {
     expect(getAlbumTracks(undefined, "Abbey Road", undefined)).toBeUndefined();
   });
 });
@@ -96,7 +98,7 @@ describe("isOnAlbum", () => {
 });
 
 describe("albumSearchOf", () => {
-  it("is the search that opens the album that the track is on", () => {
+  it("is the search that opens the album that the passed track is on", () => {
     expect(albumSearchOf(track(1, "Abbey Road", "The Beatles"))).toEqual({
       album: "Abbey Road",
       albumArtist: "The Beatles",
@@ -110,7 +112,7 @@ describe("albumSearchOf", () => {
     });
   });
 
-  it("is no search for a track that is on no album", () => {
+  it("returns an empty object for a track that is on no album", () => {
     expect(albumSearchOf(track(1))).toEqual({});
     expect(albumSearchOf(track(1, "", "The Beatles"))).toEqual({});
   });
