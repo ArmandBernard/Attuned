@@ -48,7 +48,7 @@ html.dark {
   --text-color: white;
   --background: #262626;
   --hover: rgba(255, 255, 255, 0.1);
-  --alternating-row: #404040; /* neutral-800 */
+  --alternating-row: #404040; /* neutral-700 */
   --selected-row: #0369a1; /* sky-700 */
   --primary: #38bdf8; /* sky-400 */
   --on-primary: black;
