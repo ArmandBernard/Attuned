@@ -2,7 +2,11 @@ import { getRouteApi, useNavigate, useParams } from "@tanstack/react-router";
 import RouteLink from "@components/RouteLink.tsx";
 import { PlaylistsView } from "@views/playlists/PlaylistsView.tsx";
 import { AlbumDetails } from "@views/albums/AlbumDetails.tsx";
-import { getAlbumTracks } from "@views/albums/albumTracks.ts";
+import {
+  albumSearchOf,
+  getAlbumTracks,
+  isOnAlbum,
+} from "@views/albums/albumTracks.ts";
 
 // getRouteApi avoids importing the route (which would be circular, as the
 // route lazily imports this file).
@@ -41,6 +45,17 @@ export function AllTracksRouteView() {
               trackParams ? parseInt(trackParams.trackId) : undefined
             }
             onCloseTrack={() => goToTracks({ album, albumArtist })}
+            // an edit can move the track to another album, so the album that is open follows it
+            onTrackSaved={(saved) => {
+              if (!isOnAlbum(saved, album, albumArtist)) {
+                void navigate({
+                  to: "/tracks/$trackId",
+                  params: { trackId: String(saved.Id) },
+                  search: albumSearchOf(saved),
+                  resetScroll: false,
+                });
+              }
+            }}
             renderTrackLink={(track) => (
               <RouteLink
                 className="block"

@@ -20,3 +20,22 @@ export const getAlbumTracks = (
     (track) =>
       albumKey(track.Album, track.AlbumArtist) === albumKey(album, albumArtist),
   );
+
+/** Whether the track is on the album, which an edit to the track can change */
+export const isOnAlbum = (
+  track: TrackDto,
+  album: string | undefined,
+  albumArtist: string | undefined,
+): boolean =>
+  albumKey(track.Album, track.AlbumArtist) === albumKey(album, albumArtist);
+
+/**
+ * The search that opens the album that a track is on. A track on no album has none to open, so it's left out, and an
+ * empty album artist is left out as an address can't tell it from none.
+ */
+export const albumSearchOf = (
+  track: TrackDto,
+): { album?: string; albumArtist?: string } =>
+  track.Album
+    ? { album: track.Album, albumArtist: track.AlbumArtist || undefined }
+    : {};

@@ -5,7 +5,11 @@ import { PlaylistsView } from "@views/playlists/PlaylistsView.tsx";
 import { FullScreenLoading } from "@components/FullScreenLoading.tsx";
 import RouteLink from "@components/RouteLink.tsx";
 import { AlbumDetails } from "@views/albums/AlbumDetails.tsx";
-import { getAlbumTracks } from "@views/albums/albumTracks.ts";
+import {
+  albumSearchOf,
+  getAlbumTracks,
+  isOnAlbum,
+} from "@views/albums/albumTracks.ts";
 
 // getRouteApi avoids importing the route (which would be circular, as the
 // route lazily imports this file).
@@ -59,6 +63,17 @@ export function PlaylistRouteView() {
                 trackParams ? parseInt(trackParams.trackId) : undefined
               }
               onCloseTrack={() => goToPlaylist({ album, albumArtist })}
+              // an edit can move the track to another album, so the album that is open follows it
+              onTrackSaved={(saved) => {
+                if (!isOnAlbum(saved, album, albumArtist)) {
+                  void navigate({
+                    to: "/playlists/$playlistId/tracks/$trackId",
+                    params: { playlistId, trackId: String(saved.Id) },
+                    search: albumSearchOf(saved),
+                    resetScroll: false,
+                  });
+                }
+              }}
               renderTrackLink={(track) => (
                 <RouteLink
                   className="block"

@@ -18,6 +18,11 @@ interface TrackDetailProps {
   openedTrackId: number | undefined;
   renderTrackLink: (track: TrackDto) => ReactNode;
   onCloseTrack?: () => void;
+  /**
+   * Called with the open track after an edit to it is saved. The edit can have moved it to another album, which this
+   * would then be showing the wrong one for.
+   */
+  onTrackSaved?: (track: TrackDto) => void;
 }
 
 export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
@@ -29,6 +34,7 @@ export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
   openedTrackId,
   renderTrackLink,
   onCloseTrack,
+  onTrackSaved,
 }) => {
   const firstTrack = tracks && tracks.length > 0 ? tracks[0] : undefined;
 
@@ -57,6 +63,7 @@ export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
         openedTrackId={openedTrackId}
         renderTrackLink={renderTrackLink}
         onCloseTrack={onCloseTrack}
+        onTrackSaved={onTrackSaved}
       />
     </Dialog>
   );
@@ -104,12 +111,14 @@ function Details({
   openedTrackId,
   renderTrackLink,
   onCloseTrack,
+  onTrackSaved,
 }: {
   tracks: TrackDto[] | undefined;
   showArtist: boolean;
   openedTrackId: number | undefined;
   renderTrackLink: (track: TrackDto) => ReactNode;
   onCloseTrack: (() => void) | undefined;
+  onTrackSaved: ((track: TrackDto) => void) | undefined;
 }) {
   const sorted = useMemo(() => tracks?.toSorted(sortComparer), [tracks]);
 
@@ -169,6 +178,7 @@ function Details({
         nextTrack={nextTrack}
         track={openedTrack}
         onClose={onCloseTrack}
+        onSaved={onTrackSaved}
       />
     </>
   );

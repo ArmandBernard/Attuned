@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { TrackDto } from "@dtos";
 import {
   albumKey,
+  albumSearchOf,
   getAlbumTracks,
   groupByAlbum,
+  isOnAlbum,
 } from "@views/albums/albumTracks.ts";
 
 const track = (Id: number, Album?: string, AlbumArtist?: string) =>
@@ -56,5 +58,60 @@ describe("groupByAlbum", () => {
     expect(grouped[albumKey("Singles", undefined)]?.map((x) => x.Id)).toEqual([
       4, 5,
     ]);
+  });
+});
+
+describe("isOnAlbum", () => {
+  it("is whether the track is on the album that is named", () => {
+    expect(
+      isOnAlbum(
+        track(1, "Abbey Road", "The Beatles"),
+        "Abbey Road",
+        "The Beatles",
+      ),
+    ).toBe(true);
+    expect(
+      isOnAlbum(
+        track(1, "Abbey Road", "The Beatles"),
+        "Let It Be",
+        "The Beatles",
+      ),
+    ).toBe(false);
+    expect(
+      isOnAlbum(
+        track(1, "Abbey Road", "The Beatles"),
+        "Abbey Road",
+        "Someone Else",
+      ),
+    ).toBe(false);
+  });
+
+  it("is not the album once the track has none", () => {
+    expect(isOnAlbum(track(1), "Abbey Road", undefined)).toBe(false);
+  });
+
+  it("takes no album artist as an empty one", () => {
+    expect(isOnAlbum(track(1, "Singles", ""), "Singles", undefined)).toBe(true);
+  });
+});
+
+describe("albumSearchOf", () => {
+  it("is the search that opens the album that the track is on", () => {
+    expect(albumSearchOf(track(1, "Abbey Road", "The Beatles"))).toEqual({
+      album: "Abbey Road",
+      albumArtist: "The Beatles",
+    });
+  });
+
+  it("leaves out an empty album artist", () => {
+    expect(albumSearchOf(track(1, "Singles", ""))).toEqual({
+      album: "Singles",
+      albumArtist: undefined,
+    });
+  });
+
+  it("is no search for a track that is on no album", () => {
+    expect(albumSearchOf(track(1))).toEqual({});
+    expect(albumSearchOf(track(1, "", "The Beatles"))).toEqual({});
   });
 });

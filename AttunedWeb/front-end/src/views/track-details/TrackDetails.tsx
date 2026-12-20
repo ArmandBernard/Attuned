@@ -14,6 +14,8 @@ interface TrackDetailProps {
   // Overrides the default close behaviour of navigating to the parent route,
   // for routes whose parent is not a sensible place to go back to.
   onClose?: () => void;
+  // Called with the track after an edit to it has been saved, for a route that the edit has changed what is shown on
+  onSaved?: (track: TrackDto) => void;
 }
 
 // Only shows when `track` is set, which happens on a route ending in $trackId
@@ -25,6 +27,7 @@ export const TrackDetails: FunctionComponent<TrackDetailProps> = ({
   nextTrack,
   track,
   onClose: onCloseOverride,
+  onSaved,
 }) => {
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
@@ -72,7 +75,7 @@ export const TrackDetails: FunctionComponent<TrackDetailProps> = ({
         setEditing={setEditing}
       />
       <EditingContext.Provider value={[editing, setEditing]}>
-        <TrackDetailsContents track={availableDetails} />
+        <TrackDetailsContents track={availableDetails} onSaved={onSaved} />
       </EditingContext.Provider>
     </Dialog>
   );

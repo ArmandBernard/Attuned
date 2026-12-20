@@ -6,7 +6,12 @@ import { AlbumItem } from "@views/albums/AlbumItem.tsx";
 import { FullScreenLoading } from "@components/FullScreenLoading.tsx";
 import { AlbumDetails } from "@views/albums/AlbumDetails.tsx";
 import RouteLink from "@components/RouteLink.tsx";
-import { albumKey, groupByAlbum } from "@views/albums/albumTracks.ts";
+import {
+  albumKey,
+  albumSearchOf,
+  groupByAlbum,
+  isOnAlbum,
+} from "@views/albums/albumTracks.ts";
 
 export function AlbumsView() {
   const navigate = useNavigate();
@@ -76,6 +81,24 @@ export function AlbumsView() {
         albumArtist={openAlbum?.albumArtist}
         tracks={openAlbumTracks}
         openedTrackId={openedTrackId}
+        // an edit can move the track to another album, so the album that is open follows it
+        onTrackSaved={(saved) => {
+          if (isOnAlbum(saved, openAlbum?.album, openAlbum?.albumArtist)) {
+            return;
+          }
+
+          const search = albumSearchOf(saved);
+
+          // a track on no album is not on this page, so what was open is closed
+          void (search.album === undefined
+            ? navigate({ to: "/albums", resetScroll: false })
+            : navigate({
+                to: "/albums/$trackId",
+                params: { trackId: String(saved.Id) },
+                search,
+                resetScroll: false,
+              }));
+        }}
         renderTrackLink={(track) => (
           <RouteLink
             className="block"
