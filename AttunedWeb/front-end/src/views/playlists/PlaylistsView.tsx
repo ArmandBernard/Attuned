@@ -9,7 +9,7 @@ import { FunctionComponent, ReactNode, useMemo, useState } from "react";
 import { getDurationString } from "@utils/stringFormatters/getDurationString.ts";
 import { TimeSpan } from "@root/dtos/TimeSpan.ts";
 import { PlaylistDetails } from "@views/playlists/PlaylistDetails.tsx";
-import { TracksGrid } from "@views/tracks/TracksGrid";
+import { TracksGrid, TracksGridProps } from "@views/tracks/TracksGrid";
 import LinkButton from "@components/LinkButton.tsx";
 import { useRouteMutation } from "@utils/useRouteMutation.ts";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,14 +28,19 @@ interface SortOrder {
 export const PlaylistsView: FunctionComponent<{
   title: string;
   playlist: PlaylistDto | undefined;
+  /** The link to open a track, and the link to open its album, which are for the route that this is on to say */
+  renderTrackLink: TracksGridProps["renderTrackLink"];
+  renderAlbumLink: TracksGridProps["renderAlbumLink"];
   /**
-   * Dialogs for the route that this is on to show over the tracks. They are given every track, and not only those of
-   * this playlist, as a dialog can be about something that is not in it, such as the rest of an album.
+   * Dialogs for the route that this is on to show over the tracks, such as the one of the track that is open. They are
+   * given the tracks in the order that they are shown, and every track, and not only those of this playlist, as a dialog
+   * can be about something that is not in it, such as the rest of an album.
    */
-  renderDialogs?: (tracks: TrackDto[] | undefined) => ReactNode;
-  /** For when one of those dialogs shows the track that is open, as an album does */
-  trackDetailsHidden?: boolean;
-}> = ({ playlist, title, renderDialogs, trackDetailsHidden }) => {
+  renderDialogs: (tracks: {
+    visibleTracks: TrackDto[] | undefined;
+    allTracks: TrackDto[] | undefined;
+  }) => ReactNode;
+}> = ({ playlist, title, renderTrackLink, renderAlbumLink, renderDialogs }) => {
   const [showPlaylistDetails, setShowPlaylistDetails] =
     useState<boolean>(false);
   const [sortOrder, setSortOrder] = useState<SortOrder | undefined>();
@@ -116,10 +121,11 @@ export const PlaylistsView: FunctionComponent<{
           tracks={sorted}
           sortOrder={sortOrder}
           setSortOrder={(field) => setSortOrder(field)}
-          trackDetailsHidden={trackDetailsHidden}
+          renderTrackLink={renderTrackLink}
+          renderAlbumLink={renderAlbumLink}
         />
       </div>
-      {renderDialogs?.(tracks)}
+      {renderDialogs({ visibleTracks: sorted, allTracks: tracks })}
     </div>
   );
 };

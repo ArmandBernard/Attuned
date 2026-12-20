@@ -10,6 +10,8 @@ import {
   getAlbumTracks,
   isOnAlbum,
 } from "@views/albums/albumTracks.ts";
+import { TrackDetails } from "@views/track-details/TrackDetails.tsx";
+import { getTrackWithNeighbours } from "@views/tracks/trackNeighbours.ts";
 
 // getRouteApi avoids importing the route (which would be circular, as the
 // route lazily imports this file).
@@ -23,6 +25,7 @@ export function PlaylistRouteView() {
     from: "/playlists/$playlistId/tracks/$trackId",
     shouldThrow: false,
   });
+  const trackId = trackParams ? parseInt(trackParams.trackId) : undefined;
 
   const { data, isLoading } = useRouteQuery<PlaylistDto, { id: number }>({
     url: "playlist/{id}",
@@ -46,47 +49,80 @@ export function PlaylistRouteView() {
         <PlaylistsView
           title={data.Name}
           playlist={data}
-          // a track that is open while an album is, is shown by the album
-          trackDetailsHidden={album !== undefined}
-          renderDialogs={(tracks) => (
-            <AlbumDetails
-              show={album !== undefined}
-              onClose={() => goToPlaylist({})}
-              album={album}
-              albumArtist={albumArtist}
-              tracks={
-                album === undefined
-                  ? undefined
-                  : getAlbumTracks(tracks, album, albumArtist)
-              }
-              openedTrackId={
-                trackParams ? parseInt(trackParams.trackId) : undefined
-              }
-              onCloseTrack={() => goToPlaylist({ album, albumArtist })}
-              // an edit can move the track to another album, so the album that is open follows it
-              onTrackSaved={(saved) => {
-                if (!isOnAlbum(saved, album, albumArtist)) {
-                  void navigate({
-                    to: "/playlists/$playlistId/tracks/$trackId",
-                    params: { playlistId, trackId: String(saved.Id) },
-                    search: albumSearchOf(saved),
-                    resetScroll: false,
-                  });
-                }
-              }}
-              renderTrackLink={(track) => (
-                <RouteLink
-                  className="block"
-                  to="/playlists/$playlistId/tracks/$trackId"
-                  params={{ playlistId, trackId: String(track.Id) }}
-                  search={{ album, albumArtist }}
-                  resetScroll={false}
-                >
-                  {track.Name}
-                </RouteLink>
-              )}
-            />
+          renderTrackLink={(track, className) => (
+            <RouteLink
+              className={className}
+              to="/playlists/$playlistId/tracks/$trackId"
+              params={{ playlistId, trackId: String(track.Id) }}
+            >
+              {track.Name}
+            </RouteLink>
           )}
+          renderAlbumLink={(track, className) => (
+            // the album is in the search, and is shown over the playlist that it was opened from
+            <RouteLink
+              className={className}
+              to="/playlists/$playlistId"
+              params={{ playlistId }}
+              search={albumSearchOf(track)}
+              resetScroll={false}
+            >
+              {track.Album}
+            </RouteLink>
+          )}
+          renderDialogs={({ visibleTracks, allTracks }) => {
+            // a track that is open while an album is, is shown by the album, and not as well as it by the list
+            const { current, previous, next } = getTrackWithNeighbours(
+              visibleTracks,
+              album === undefined ? trackId : undefined,
+            );
+
+            return (
+              <>
+                <TrackDetails
+                  track={current}
+                  previousTrack={previous}
+                  nextTrack={next}
+                  onClose={() => goToPlaylist({})}
+                />
+                <AlbumDetails
+                  show={album !== undefined}
+                  onClose={() => goToPlaylist({})}
+                  album={album}
+                  albumArtist={albumArtist}
+                  tracks={
+                    album === undefined
+                      ? undefined
+                      : getAlbumTracks(allTracks, album, albumArtist)
+                  }
+                  openedTrackId={trackId}
+                  onCloseTrack={() => goToPlaylist({ album, albumArtist })}
+                  // an edit can move the track to another album, so the album that is open follows it
+                  onTrackSaved={(saved) => {
+                    if (!isOnAlbum(saved, album, albumArtist)) {
+                      void navigate({
+                        to: "/playlists/$playlistId/tracks/$trackId",
+                        params: { playlistId, trackId: String(saved.Id) },
+                        search: albumSearchOf(saved),
+                        resetScroll: false,
+                      });
+                    }
+                  }}
+                  renderTrackLink={(track) => (
+                    <RouteLink
+                      className="block"
+                      to="/playlists/$playlistId/tracks/$trackId"
+                      params={{ playlistId, trackId: String(track.Id) }}
+                      search={{ album, albumArtist }}
+                      resetScroll={false}
+                    >
+                      {track.Name}
+                    </RouteLink>
+                  )}
+                />
+              </>
+            );
+          }}
         />
       )}
       {!isLoading && !data && (
