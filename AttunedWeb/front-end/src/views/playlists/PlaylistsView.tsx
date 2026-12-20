@@ -1,11 +1,24 @@
 import { useRouteQuery } from "@utils/useRouteQuery.ts";
-import { PlaylistDetailsDto, PlaylistDto, TrackDto } from "@dtos";
+import {
+  PlaylistDetailsDto,
+  PlaylistDto,
+  PlaylistPatchDto,
+  TrackDto,
+} from "@dtos";
 import { FunctionComponent, useMemo, useState } from "react";
 import { getDurationString } from "@utils/stringFormatters/getDurationString.ts";
 import { TimeSpan } from "@root/dtos/TimeSpan.ts";
 import { PlaylistDetails } from "@views/playlists/PlaylistDetails.tsx";
 import { TracksGrid } from "@views/tracks/TracksGrid";
 import LinkButton from "@components/LinkButton.tsx";
+import { useRouteMutation } from "@utils/useRouteMutation.ts";
+import { useQueryClient } from "@tanstack/react-query";
+import { TextField } from "@components/fields/TextField.tsx";
+import Button from "@components/Button.tsx";
+import EditIcon from "@components/icons/EditIcon.tsx";
+import IconButton from "@components/IconButton.tsx";
+import { EditingContext } from "@utils/EditingContext.ts";
+import { ErrorAlert } from "@components/ErrorAlert.tsx";
 
 interface SortOrder {
   field: keyof TrackDto;
@@ -68,7 +81,7 @@ export const PlaylistsView: FunctionComponent<{
         />
       )}
       <div>
-        <h1 className="text-2xl inline-block">{title}</h1>{" "}
+        <NameEditor currentName={title} id={playlist?.Id} />{" "}
         {isFetching && <span aria-hidden>Loading...</span>}
       </div>
       {filtered && (
@@ -101,6 +114,91 @@ export const PlaylistsView: FunctionComponent<{
     </div>
   );
 };
+
+function NameEditor({
+  id,
+  currentName,
+}: {
+  id: number | undefined;
+  currentName: string | undefined;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [newName, setNewName] = useState<string>(currentName ?? "");
+
+  const queryClient = useQueryClient();
+
+  const {
+    mutateAsync: patchPlaylist,
+    isPending: patchPlaylistIsPending,
+    error: patchPlaylistError,
+    reset: resetPatch,
+  } = useRouteMutation<PlaylistDetailsDto, { id: number }, PlaylistPatchDto>({
+    url: "playlist/{id}",
+    method: "PATCH",
+  });
+
+  async function handleSave() {
+    if (id !== undefined) {
+      await patchPlaylist({
+        body: { Name: newName },
+        parameters: {
+          id: id,
+        },
+      });
+    }
+    setEditing(false);
+    await queryClient.invalidateQueries({ queryKey: ["playlist/{id}"] });
+    await queryClient.invalidateQueries({ queryKey: ["playlist"] });
+  }
+
+  function handleCancel() {
+    setEditing(false);
+    resetPatch();
+    setNewName(currentName ?? "");
+  }
+
+  return editing ? (
+    <div className="inline-flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <EditingContext value={[true, () => {}]}>
+          <TextField
+            className="text-2xl h-auto field-sizing-content"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+          />
+          <Button
+            variant="secondary"
+            disabled={patchPlaylistIsPending}
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            disabled={patchPlaylistIsPending}
+            onClick={handleSave}
+          >
+            Save
+          </Button>
+        </EditingContext>
+      </div>
+      <ErrorAlert error={patchPlaylistError} />
+    </div>
+  ) : (
+    <div className="inline-flex items-center gap-2">
+      <h1 className="text-2xl inline-block">{currentName}</h1>
+      {id !== undefined && (
+        <IconButton
+          aria-label="Edit"
+          title="Edit"
+          onClick={() => setEditing(true)}
+        >
+          <EditIcon />
+        </IconButton>
+      )}
+    </div>
+  );
+}
 
 const sortComparer = (
   trackA: TrackDto,
