@@ -123,7 +123,7 @@ function PlaylistDetailsContents({
         onChange={updateRules}
       />
       {rules && (
-        <div className="border p-2">
+        <div className="border border-divider p-2">
           {isTopLevelShape(rules) ? (
             <Conjunctions
               conjunction={getRulesGroup(rules)}

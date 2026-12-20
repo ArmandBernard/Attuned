@@ -105,7 +105,7 @@ function Contents({
   );
 
   const navClassNames = [
-    "fixed flex flex-col border-r w-80 z-20 h-full bg-background pb-4",
+    "fixed flex flex-col border-r border-divider w-80 z-20 h-full bg-background pb-4",
     !isOpen && "hidden",
     className,
   ].filter(Boolean);

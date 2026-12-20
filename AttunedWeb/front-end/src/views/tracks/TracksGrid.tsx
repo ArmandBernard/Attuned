@@ -210,7 +210,7 @@ export function TracksGrid({
             >
               {fieldsToShow.map((field) => (
                 <th
-                  className="border flex bg-background box-border"
+                  className="border border-divider flex bg-background box-border"
                   aria-sort={
                     sortOrder && sortOrder.field === field
                       ? sortOrder.direction
