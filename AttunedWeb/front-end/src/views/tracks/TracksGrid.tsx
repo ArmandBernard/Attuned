@@ -25,17 +25,9 @@ export interface TracksGridProps {
   tracks: TrackDto[] | undefined;
   sortOrder: SortOrder | undefined;
   setSortOrder: Dispatch<SetStateAction<SortOrder | undefined>>;
-  /**
-   * The link to open a track, which depends on the route that the grid is on, and so is for that route to say. It is
-   * given the classes that it needs to fit in its cell.
-   */
   renderTrackLink: (track: TrackDto, className: string) => ReactNode;
-  /** The same for the link to open the album of a track, which is only called for a track that has an album */
   renderAlbumLink: (track: TrackDto, className: string) => ReactNode;
 }
-
-/** For a link to fit in a cell, and cut off what does not */
-const LINK_CLASS_NAME = "max-w-full truncate";
 
 const RightAlignedFields: Record<CellTypes, boolean> = {
   date: false,
@@ -100,7 +92,7 @@ const TrackRow = memo(function TrackRow({
           return (
             <TextCell
               key={field}
-              value={renderTrackLink(track, LINK_CLASS_NAME)}
+              value={renderTrackLink(track, "max-w-full truncate")}
             />
           );
         }
@@ -109,7 +101,7 @@ const TrackRow = memo(function TrackRow({
           return (
             <TextCell
               key={field}
-              value={renderAlbumLink(track, LINK_CLASS_NAME)}
+              value={renderAlbumLink(track, "max-w-full truncate")}
             />
           );
         }

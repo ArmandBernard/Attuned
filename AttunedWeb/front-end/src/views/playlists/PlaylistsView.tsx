@@ -28,14 +28,8 @@ interface SortOrder {
 export const PlaylistsView: FunctionComponent<{
   title: string;
   playlist: PlaylistDto | undefined;
-  /** The link to open a track, and the link to open its album, which are for the route that this is on to say */
   renderTrackLink: TracksGridProps["renderTrackLink"];
   renderAlbumLink: TracksGridProps["renderAlbumLink"];
-  /**
-   * Dialogs for the route that this is on to show over the tracks, such as the one of the track that is open. They are
-   * given the tracks in the order that they are shown, and every track, and not only those of this playlist, as a dialog
-   * can be about something that is not in it, such as the rest of an album.
-   */
   renderDialogs: (tracks: {
     visibleTracks: TrackDto[] | undefined;
     allTracks: TrackDto[] | undefined;
