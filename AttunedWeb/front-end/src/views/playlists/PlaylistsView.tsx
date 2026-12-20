@@ -5,7 +5,7 @@ import {
   PlaylistPatchDto,
   TrackDto,
 } from "@dtos";
-import { FunctionComponent, useMemo, useState } from "react";
+import { FunctionComponent, ReactNode, useMemo, useState } from "react";
 import { getDurationString } from "@utils/stringFormatters/getDurationString.ts";
 import { TimeSpan } from "@root/dtos/TimeSpan.ts";
 import { PlaylistDetails } from "@views/playlists/PlaylistDetails.tsx";
@@ -28,7 +28,14 @@ interface SortOrder {
 export const PlaylistsView: FunctionComponent<{
   title: string;
   playlist: PlaylistDto | undefined;
-}> = ({ playlist, title }) => {
+  /**
+   * Dialogs for the route that this is on to show over the tracks. They are given every track, and not only those of
+   * this playlist, as a dialog can be about something that is not in it, such as the rest of an album.
+   */
+  renderDialogs?: (tracks: TrackDto[] | undefined) => ReactNode;
+  /** For when one of those dialogs shows the track that is open, as an album does */
+  trackDetailsHidden?: boolean;
+}> = ({ playlist, title, renderDialogs, trackDetailsHidden }) => {
   const [showPlaylistDetails, setShowPlaylistDetails] =
     useState<boolean>(false);
   const [sortOrder, setSortOrder] = useState<SortOrder | undefined>();
@@ -109,8 +116,10 @@ export const PlaylistsView: FunctionComponent<{
           tracks={sorted}
           sortOrder={sortOrder}
           setSortOrder={(field) => setSortOrder(field)}
+          trackDetailsHidden={trackDetailsHidden}
         />
       </div>
+      {renderDialogs?.(tracks)}
     </div>
   );
 };

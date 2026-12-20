@@ -28,6 +28,8 @@ interface TracksGridProps {
   tracks: TrackDto[] | undefined;
   sortOrder: SortOrder | undefined;
   setSortOrder: Dispatch<SetStateAction<SortOrder | undefined>>;
+  /** For when something else shows the track that is open, as an album does */
+  trackDetailsHidden?: boolean;
 }
 
 const RightAlignedFields: Record<CellTypes, boolean> = {
@@ -96,7 +98,7 @@ const TrackRow = memo(function TrackRow({
                 playlistId !== undefined ? (
                   <RouteLink
                     className="max-w-full truncate"
-                    to="/playlists/$playlistId/$trackId"
+                    to="/playlists/$playlistId/tracks/$trackId"
                     params={{ playlistId, trackId: String(track.Id) }}
                   >
                     {track[field]}
@@ -114,6 +116,40 @@ const TrackRow = memo(function TrackRow({
             />
           );
         }
+        // a track with no album has none to open, so that is shown as it is for any other field
+        if (field === "Album" && track.Album) {
+          // the album is in the search params, and it is shown over the list that it was opened from
+          const search = { album: track.Album, albumArtist: track.AlbumArtist };
+
+          return (
+            <TextCell
+              key={field}
+              value={
+                playlistId !== undefined ? (
+                  <RouteLink
+                    className="max-w-full truncate"
+                    to="/playlists/$playlistId"
+                    params={{ playlistId }}
+                    search={search}
+                    resetScroll={false}
+                  >
+                    {track.Album}
+                  </RouteLink>
+                ) : (
+                  <RouteLink
+                    className="max-w-full truncate"
+                    to="/"
+                    search={search}
+                    resetScroll={false}
+                  >
+                    {track.Album}
+                  </RouteLink>
+                )
+              }
+            />
+          );
+        }
+
         const Cell = GetCellElement(field) as CellComponent<unknown>;
         return <Cell key={field} value={track[field]} />;
       })}
@@ -125,6 +161,7 @@ export function TracksGrid({
   tracks,
   sortOrder,
   setSortOrder,
+  trackDetailsHidden = false,
 }: TracksGridProps) {
   const navigate = useNavigate();
 
@@ -133,7 +170,7 @@ export function TracksGrid({
     shouldThrow: false,
   });
   const playlistTrackParams = useParams({
-    from: "/playlists/$playlistId/$trackId",
+    from: "/playlists/$playlistId/tracks/$trackId",
     shouldThrow: false,
   });
   const allTracksTrackParams = useParams({
@@ -144,7 +181,9 @@ export function TracksGrid({
   const params = playlistTrackParams ?? allTracksTrackParams ?? playlistParams;
 
   const trackId =
-    params && "trackId" in params ? parseInt(params.trackId) : undefined;
+    !trackDetailsHidden && params && "trackId" in params
+      ? parseInt(params.trackId)
+      : undefined;
 
   const trackIndex = useMemo(
     () =>

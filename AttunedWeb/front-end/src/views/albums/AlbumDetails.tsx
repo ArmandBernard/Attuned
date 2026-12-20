@@ -1,5 +1,5 @@
 import { Dialog } from "@components/Dialog.tsx";
-import { FunctionComponent, useMemo } from "react";
+import { FunctionComponent, ReactNode, useMemo } from "react";
 import { TrackDto } from "@dtos";
 import { CoverArt } from "@components/CoverArt.tsx";
 import { Rating } from "@root/dtos/Rating.ts";
@@ -7,7 +7,6 @@ import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeStri
 import IconButton from "@components/IconButton.tsx";
 import CloseIcon from "@components/icons/CloseIcon.tsx";
 import { TrackDetails } from "@views/track-details/TrackDetails.tsx";
-import RouteLink from "@components/RouteLink.tsx";
 import { ReadonlyRating } from "@components/ReadonlyRating.tsx";
 
 interface TrackDetailProps {
@@ -17,6 +16,8 @@ interface TrackDetailProps {
   albumArtist: string | undefined;
   tracks: TrackDto[] | undefined;
   openedTrackId: number | undefined;
+  renderTrackLink: (track: TrackDto) => ReactNode;
+  onCloseTrack?: () => void;
 }
 
 export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
@@ -26,6 +27,8 @@ export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
   albumArtist,
   tracks,
   openedTrackId,
+  renderTrackLink,
+  onCloseTrack,
 }) => {
   const firstTrack = tracks && tracks.length > 0 ? tracks[0] : undefined;
 
@@ -52,6 +55,8 @@ export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
         tracks={tracks}
         showArtist={showArtist}
         openedTrackId={openedTrackId}
+        renderTrackLink={renderTrackLink}
+        onCloseTrack={onCloseTrack}
       />
     </Dialog>
   );
@@ -97,10 +102,14 @@ function Details({
   tracks,
   showArtist,
   openedTrackId,
+  renderTrackLink,
+  onCloseTrack,
 }: {
   tracks: TrackDto[] | undefined;
   showArtist: boolean;
   openedTrackId: number | undefined;
+  renderTrackLink: (track: TrackDto) => ReactNode;
+  onCloseTrack: (() => void) | undefined;
 }) {
   const sorted = useMemo(() => tracks?.toSorted(sortComparer), [tracks]);
 
@@ -140,15 +149,7 @@ function Details({
                 <>
                   <span>{track.TrackNumber}</span>
                   <div>
-                    <RouteLink
-                      className="block"
-                      to="/albums/$trackId"
-                      params={{ trackId: String(track.Id) }}
-                      search
-                      resetScroll={false}
-                    >
-                      {track.Name}
-                    </RouteLink>
+                    {renderTrackLink(track)}
                     {showArtist && (
                       <div className="text-sm">{track.Artist}</div>
                     )}
@@ -167,6 +168,7 @@ function Details({
         previousTrack={previousTrack}
         nextTrack={nextTrack}
         track={openedTrack}
+        onClose={onCloseTrack}
       />
     </>
   );

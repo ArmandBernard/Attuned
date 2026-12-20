@@ -5,6 +5,8 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { AlbumItem } from "@views/albums/AlbumItem.tsx";
 import { FullScreenLoading } from "@components/FullScreenLoading.tsx";
 import { AlbumDetails } from "@views/albums/AlbumDetails.tsx";
+import RouteLink from "@components/RouteLink.tsx";
+import { albumKey, groupByAlbum } from "@views/albums/albumTracks.ts";
 
 export function AlbumsView() {
   const navigate = useNavigate();
@@ -26,13 +28,7 @@ export function AlbumsView() {
     [unsortedTracks],
   );
 
-  const grouped = useMemo(
-    () =>
-      Object.groupBy(sorted ?? [], (track) => {
-        return albumKey(track.Album, track.AlbumArtist);
-      }),
-    [sorted],
-  );
+  const grouped = useMemo(() => groupByAlbum(sorted ?? []), [sorted]);
 
   const openAlbumTracks =
     openAlbum && grouped[albumKey(openAlbum.album, openAlbum.albumArtist)];
@@ -80,6 +76,17 @@ export function AlbumsView() {
         albumArtist={openAlbum?.albumArtist}
         tracks={openAlbumTracks}
         openedTrackId={openedTrackId}
+        renderTrackLink={(track) => (
+          <RouteLink
+            className="block"
+            to="/albums/$trackId"
+            params={{ trackId: String(track.Id) }}
+            search
+            resetScroll={false}
+          >
+            {track.Name}
+          </RouteLink>
+        )}
       />
     </main>
   );
@@ -94,8 +101,3 @@ const sortComparer = (trackA: TrackDto, trackB: TrackDto): number => {
 
   return (trackA.Artist ?? "").localeCompare(trackB.Artist ?? "");
 };
-
-const albumKey = (
-  album: string | undefined,
-  albumArtist: string | undefined,
-): string => JSON.stringify([album ?? "", albumArtist ?? ""]);
