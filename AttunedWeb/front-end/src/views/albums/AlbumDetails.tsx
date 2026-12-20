@@ -1,5 +1,5 @@
 import { Dialog } from "@components/Dialog.tsx";
-import { FunctionComponent, ReactNode, useMemo } from "react";
+import { Fragment, FunctionComponent, ReactNode, useMemo } from "react";
 import { TrackDto } from "@dtos";
 import { CoverArt } from "@components/CoverArt.tsx";
 import { Rating } from "@root/dtos/Rating.ts";
@@ -147,7 +147,7 @@ function Details({
       <ul className="grid grid-cols-[auto_1fr_auto_auto] items-center p-4 gap-x-4 gap-y-2">
         {Object.entries(groupedByDisc).map(([disc, tracks]) => {
           return (
-            <>
+            <Fragment key={disc}>
               {disc !== "none" && (
                 <>
                   <span></span>
@@ -155,7 +155,7 @@ function Details({
                 </>
               )}
               {tracks?.map((track) => (
-                <>
+                <Fragment key={track.Id}>
                   <span>{track.TrackNumber}</span>
                   <div>
                     {renderTrackLink(track)}
@@ -167,9 +167,9 @@ function Details({
                   <span>
                     {track.TotalTime && timeSpanToTimeString(track.TotalTime)}
                   </span>
-                </>
+                </Fragment>
               ))}
-            </>
+            </Fragment>
           );
         })}
       </ul>
