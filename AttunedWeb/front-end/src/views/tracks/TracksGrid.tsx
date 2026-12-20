@@ -1,4 +1,4 @@
-import { Dispatch, memo, SetStateAction, useMemo, useRef } from "react";
+import { Dispatch, memo, ReactNode, SetStateAction, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { TrackDto } from "@dtos";
 import { GetCellElement } from "./GetCellElement.ts";
@@ -12,9 +12,6 @@ import { CellTypes } from "./CellTypes.ts";
 import ChevronUpIcon from "@components/icons/ChevronUpIcon.tsx";
 import ChevronDownIcon from "@components/icons/ChevronDownIcon.tsx";
 import { TextCell } from "@views/tracks/cells/TextCell.tsx";
-import { useNavigate, useParams } from "@tanstack/react-router";
-import RouteLink from "@components/RouteLink.tsx";
-import { TrackDetails } from "@views/track-details/TrackDetails.tsx";
 
 const sentenceTrackFieldDictionary =
   sentenceCaseDictionary(trackFieldDictionary);
@@ -24,10 +21,12 @@ interface SortOrder {
   direction: "ascending" | "descending";
 }
 
-interface TracksGridProps {
+export interface TracksGridProps {
   tracks: TrackDto[] | undefined;
   sortOrder: SortOrder | undefined;
   setSortOrder: Dispatch<SetStateAction<SortOrder | undefined>>;
+  renderTrackLink: (track: TrackDto, className: string) => ReactNode;
+  renderAlbumLink: (track: TrackDto, className: string) => ReactNode;
 }
 
 const RightAlignedFields: Record<CellTypes, boolean> = {
@@ -66,13 +65,14 @@ const TrackRow = memo(function TrackRow({
   track,
   index,
   start,
-  playlistId,
+  renderTrackLink,
+  renderAlbumLink,
 }: {
   track: TrackDto;
   index: number;
   start: number;
-  // undefined on the "All tracks" view
-  playlistId: string | undefined;
+  renderTrackLink: TracksGridProps["renderTrackLink"];
+  renderAlbumLink: TracksGridProps["renderAlbumLink"];
 }) {
   return (
     <tr
@@ -92,28 +92,20 @@ const TrackRow = memo(function TrackRow({
           return (
             <TextCell
               key={field}
-              value={
-                playlistId !== undefined ? (
-                  <RouteLink
-                    className="max-w-full truncate"
-                    to="/playlists/$playlistId/$trackId"
-                    params={{ playlistId, trackId: String(track.Id) }}
-                  >
-                    {track[field]}
-                  </RouteLink>
-                ) : (
-                  <RouteLink
-                    className="max-w-full truncate"
-                    to="/tracks/$trackId"
-                    params={{ trackId: String(track.Id) }}
-                  >
-                    {track[field]}
-                  </RouteLink>
-                )
-              }
+              value={renderTrackLink(track, "max-w-full truncate")}
             />
           );
         }
+        // a track with no album has none to open, so that is shown as it is for any other field
+        if (field === "Album" && track.Album) {
+          return (
+            <TextCell
+              key={field}
+              value={renderAlbumLink(track, "max-w-full truncate")}
+            />
+          );
+        }
+
         const Cell = GetCellElement(field) as CellComponent<unknown>;
         return <Cell key={field} value={track[field]} />;
       })}
@@ -125,48 +117,9 @@ export function TracksGrid({
   tracks,
   sortOrder,
   setSortOrder,
+  renderTrackLink,
+  renderAlbumLink,
 }: TracksGridProps) {
-  const navigate = useNavigate();
-
-  const playlistParams = useParams({
-    from: "/playlists/$playlistId",
-    shouldThrow: false,
-  });
-  const playlistTrackParams = useParams({
-    from: "/playlists/$playlistId/$trackId",
-    shouldThrow: false,
-  });
-  const allTracksTrackParams = useParams({
-    from: "/allTracks/tracks/$trackId",
-    shouldThrow: false,
-  });
-
-  const params = playlistTrackParams ?? allTracksTrackParams ?? playlistParams;
-
-  const trackId =
-    params && "trackId" in params ? parseInt(params.trackId) : undefined;
-
-  const trackIndex = useMemo(
-    () =>
-      trackId === undefined
-        ? undefined
-        : tracks?.findIndex((x) => x.Id === trackId),
-    [tracks, trackId],
-  );
-
-  const currentTrack =
-    tracks && trackIndex !== undefined && trackIndex >= 0
-      ? tracks[trackIndex]
-      : undefined;
-  const previousTrack =
-    tracks && trackIndex !== undefined && trackIndex > 0
-      ? tracks[trackIndex - 1]
-      : undefined;
-  const nextTrack =
-    tracks && trackIndex !== undefined && trackIndex < tracks.length - 1
-      ? tracks[trackIndex + 1]
-      : undefined;
-
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Safe as we don't pass these values to memoized components
@@ -181,9 +134,6 @@ export function TracksGrid({
     overscan: 20, // good balance of not too much flashing when rapidly scrolling and not too many items loaded at once.
   });
 
-  const playlistId =
-    params && "playlistId" in params ? params.playlistId : undefined;
-
   const setSortFieldOrToggleSortDirection = (clickedField: keyof TrackDto) =>
     setSortOrder((value) => ({
       field: clickedField,
@@ -196,94 +146,82 @@ export function TracksGrid({
     }));
 
   return (
-    <>
-      <div ref={scrollRef} className="h-full overflow-scroll">
-        <table
-          aria-label="Tracks"
-          aria-rowcount={(tracks?.length ?? 0) + 1}
-          className="grid min-w-[80rem]"
-        >
-          <thead className="sticky top-0 z-10 grid">
-            <tr
-              className="grid"
-              style={{ gridTemplateColumns, height: HEADER_HEIGHT }}
-            >
-              {fieldsToShow.map((field) => (
-                <th
-                  className="border border-divider flex bg-background box-border"
-                  aria-sort={
-                    sortOrder && sortOrder.field === field
-                      ? sortOrder.direction
-                      : undefined
-                  }
-                  key={field}
-                >
-                  <button
-                    aria-label={`sort by ${trackFieldDictionary[field]}`}
-                    className="flex flex-1 items-center pl-2 gap-2"
-                    onClick={() => setSortFieldOrToggleSortDirection(field)}
-                  >
-                    <span
-                      className={[
-                        "flex flex-1",
-                        RightAlignedFields[FieldCellTypeDictionary[field]] &&
-                          "justify-end",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                    >
-                      {sentenceTrackFieldDictionary[field]}
-                    </span>
-                    <span
-                      className="fill-text-color h-6 w-6 py-1 px-1"
-                      aria-hidden
-                    >
-                      {sortOrder &&
-                        sortOrder.field === field &&
-                        (sortOrder.direction === "ascending" ? (
-                          <ChevronUpIcon />
-                        ) : (
-                          <ChevronDownIcon />
-                        ))}
-                    </span>
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody
-            className="grid relative"
-            style={{
-              height:
-                virtualizer.getTotalSize() - virtualizer.options.scrollMargin,
-            }}
+    <div ref={scrollRef} className="h-full overflow-scroll">
+      <table
+        aria-label="Tracks"
+        aria-rowcount={(tracks?.length ?? 0) + 1}
+        className="grid min-w-[80rem]"
+      >
+        <thead className="sticky top-0 z-10 grid">
+          <tr
+            className="grid"
+            style={{ gridTemplateColumns, height: HEADER_HEIGHT }}
           >
-            {tracks &&
-              virtualizer
-                .getVirtualItems()
-                .map((item) => (
-                  <TrackRow
-                    key={item.key}
-                    track={tracks[item.index]}
-                    index={item.index}
-                    start={item.start - virtualizer.options.scrollMargin}
-                    playlistId={playlistId}
-                  />
-                ))}
-          </tbody>
-        </table>
-      </div>
-      <TrackDetails
-        previousTrack={previousTrack}
-        nextTrack={nextTrack}
-        track={currentTrack}
-        onClose={() =>
-          void navigate({
-            // "/tracks/$trackId" has no "/tracks" parent route to go ".." to
-            to: params && "playlistId" in params ? ".." : "/",
-          })
-        }
-      />
-    </>
+            {fieldsToShow.map((field) => (
+              <th
+                className="border border-divider flex bg-background box-border"
+                aria-sort={
+                  sortOrder && sortOrder.field === field
+                    ? sortOrder.direction
+                    : undefined
+                }
+                key={field}
+              >
+                <button
+                  aria-label={`sort by ${trackFieldDictionary[field]}`}
+                  className="flex flex-1 items-center pl-2 gap-2"
+                  onClick={() => setSortFieldOrToggleSortDirection(field)}
+                >
+                  <span
+                    className={[
+                      "flex flex-1",
+                      RightAlignedFields[FieldCellTypeDictionary[field]] &&
+                        "justify-end",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    {sentenceTrackFieldDictionary[field]}
+                  </span>
+                  <span
+                    className="fill-text-color h-6 w-6 py-1 px-1"
+                    aria-hidden
+                  >
+                    {sortOrder &&
+                      sortOrder.field === field &&
+                      (sortOrder.direction === "ascending" ? (
+                        <ChevronUpIcon />
+                      ) : (
+                        <ChevronDownIcon />
+                      ))}
+                  </span>
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody
+          className="grid relative"
+          style={{
+            height:
+              virtualizer.getTotalSize() - virtualizer.options.scrollMargin,
+          }}
+        >
+          {tracks &&
+            virtualizer
+              .getVirtualItems()
+              .map((item) => (
+                <TrackRow
+                  key={item.key}
+                  track={tracks[item.index]}
+                  index={item.index}
+                  start={item.start - virtualizer.options.scrollMargin}
+                  renderTrackLink={renderTrackLink}
+                  renderAlbumLink={renderAlbumLink}
+                />
+              ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

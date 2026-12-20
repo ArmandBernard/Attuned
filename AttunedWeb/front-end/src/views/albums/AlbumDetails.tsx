@@ -1,5 +1,5 @@
 import { Dialog } from "@components/Dialog.tsx";
-import { FunctionComponent, useMemo } from "react";
+import { Fragment, FunctionComponent, ReactNode, useMemo } from "react";
 import { TrackDto } from "@dtos";
 import { CoverArt } from "@components/CoverArt.tsx";
 import { Rating } from "@root/dtos/Rating.ts";
@@ -7,7 +7,6 @@ import { timeSpanToTimeString } from "@utils/stringFormatters/timeSpanToTimeStri
 import IconButton from "@components/IconButton.tsx";
 import CloseIcon from "@components/icons/CloseIcon.tsx";
 import { TrackDetails } from "@views/track-details/TrackDetails.tsx";
-import RouteLink from "@components/RouteLink.tsx";
 import { ReadonlyRating } from "@components/ReadonlyRating.tsx";
 
 interface TrackDetailProps {
@@ -17,6 +16,9 @@ interface TrackDetailProps {
   albumArtist: string | undefined;
   tracks: TrackDto[] | undefined;
   openedTrackId: number | undefined;
+  renderTrackLink: (track: TrackDto) => ReactNode;
+  onCloseTrack?: () => void;
+  onTrackSaved?: (track: TrackDto) => void;
 }
 
 export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
@@ -26,6 +28,9 @@ export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
   albumArtist,
   tracks,
   openedTrackId,
+  renderTrackLink,
+  onCloseTrack,
+  onTrackSaved,
 }) => {
   const firstTrack = tracks && tracks.length > 0 ? tracks[0] : undefined;
 
@@ -52,6 +57,9 @@ export const AlbumDetails: FunctionComponent<TrackDetailProps> = ({
         tracks={tracks}
         showArtist={showArtist}
         openedTrackId={openedTrackId}
+        renderTrackLink={renderTrackLink}
+        onCloseTrack={onCloseTrack}
+        onTrackSaved={onTrackSaved}
       />
     </Dialog>
   );
@@ -97,10 +105,16 @@ function Details({
   tracks,
   showArtist,
   openedTrackId,
+  renderTrackLink,
+  onCloseTrack,
+  onTrackSaved,
 }: {
   tracks: TrackDto[] | undefined;
   showArtist: boolean;
   openedTrackId: number | undefined;
+  renderTrackLink: (track: TrackDto) => ReactNode;
+  onCloseTrack: (() => void) | undefined;
+  onTrackSaved: ((track: TrackDto) => void) | undefined;
 }) {
   const sorted = useMemo(() => tracks?.toSorted(sortComparer), [tracks]);
 
@@ -129,7 +143,7 @@ function Details({
       <ul className="grid grid-cols-[auto_1fr_auto_auto] items-center p-4 gap-x-4 gap-y-2">
         {Object.entries(groupedByDisc).map(([disc, tracks]) => {
           return (
-            <>
+            <Fragment key={disc}>
               {disc !== "none" && (
                 <>
                   <span></span>
@@ -137,18 +151,10 @@ function Details({
                 </>
               )}
               {tracks?.map((track) => (
-                <>
+                <Fragment key={track.Id}>
                   <span>{track.TrackNumber}</span>
                   <div>
-                    <RouteLink
-                      className="block"
-                      to="/albums/$trackId"
-                      params={{ trackId: String(track.Id) }}
-                      search
-                      resetScroll={false}
-                    >
-                      {track.Name}
-                    </RouteLink>
+                    {renderTrackLink(track)}
                     {showArtist && (
                       <div className="text-sm">{track.Artist}</div>
                     )}
@@ -157,9 +163,9 @@ function Details({
                   <span>
                     {track.TotalTime && timeSpanToTimeString(track.TotalTime)}
                   </span>
-                </>
+                </Fragment>
               ))}
-            </>
+            </Fragment>
           );
         })}
       </ul>
@@ -167,6 +173,8 @@ function Details({
         previousTrack={previousTrack}
         nextTrack={nextTrack}
         track={openedTrack}
+        onClose={onCloseTrack}
+        onSaved={onTrackSaved}
       />
     </>
   );

@@ -23,9 +23,7 @@ export function AlbumItem({ album, albumArtist, items }: AlbumItemProps) {
         sizeClassName="w-48 h-48"
         maxSizeClassName="max-w-48 max-h-48"
       />
-      <button className="truncate text-left cursor-pointer">
-        {album || "Unknown album"}
-      </button>
+      <span className="truncate text-left">{album || "Unknown album"}</span>
       {albumArtist && <div className="text-sm truncate">{albumArtist}</div>}
     </Link>
   );

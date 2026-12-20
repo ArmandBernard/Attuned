@@ -40,33 +40,32 @@ export function TrackDetailsHeader({
       <div className="flex items-start gap-2">
         {!editing && (
           <>
-            {previousTrack && (
-              <RouteIconButton
-                aria-label="Previous track"
-                title="Previous track"
-                to="."
-                params={(prev) => ({
-                  ...prev,
-                  trackId: String(previousTrack.Id),
-                })}
-                search
-                resetScroll={false}
-              >
-                <ChevronLeftIcon />
-              </RouteIconButton>
-            )}
-            {nextTrack && (
-              <RouteIconButton
-                aria-label="Next track"
-                title="Next track"
-                to="."
-                params={(prev) => ({ ...prev, trackId: String(nextTrack.Id) })}
-                search
-                resetScroll={false}
-              >
-                <ChevronRightIcon />
-              </RouteIconButton>
-            )}
+            <RouteIconButton
+              aria-label="Previous track"
+              title="Previous track"
+              to="."
+              disabled={!previousTrack}
+              params={(prev) => ({
+                ...prev,
+                trackId: String(previousTrack?.Id),
+              })}
+              search
+              resetScroll={false}
+            >
+              <ChevronLeftIcon />
+            </RouteIconButton>
+
+            <RouteIconButton
+              aria-label="Next track"
+              title="Next track"
+              to="."
+              disabled={!nextTrack}
+              params={(prev) => ({ ...prev, trackId: String(nextTrack?.Id) })}
+              search
+              resetScroll={false}
+            >
+              <ChevronRightIcon />
+            </RouteIconButton>
             <IconButton
               aria-label="Edit"
               title="Edit"

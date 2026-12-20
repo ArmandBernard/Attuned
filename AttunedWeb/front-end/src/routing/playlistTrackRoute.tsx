@@ -5,5 +5,5 @@ import { playlistRoute } from "@root/routing/playlistsRoute.tsx";
 // trackId param.
 export const playlistTrackRoute = createRoute({
   getParentRoute: () => playlistRoute,
-  path: "$trackId",
+  path: "tracks/$trackId",
 });

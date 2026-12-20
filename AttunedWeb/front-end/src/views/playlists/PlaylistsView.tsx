@@ -5,11 +5,11 @@ import {
   PlaylistPatchDto,
   TrackDto,
 } from "@dtos";
-import { FunctionComponent, useMemo, useState } from "react";
+import { FunctionComponent, ReactNode, useMemo, useState } from "react";
 import { getDurationString } from "@utils/stringFormatters/getDurationString.ts";
 import { TimeSpan } from "@root/dtos/TimeSpan.ts";
 import { PlaylistDetails } from "@views/playlists/PlaylistDetails.tsx";
-import { TracksGrid } from "@views/tracks/TracksGrid";
+import { TracksGrid, TracksGridProps } from "@views/tracks/TracksGrid";
 import LinkButton from "@components/LinkButton.tsx";
 import { useRouteMutation } from "@utils/useRouteMutation.ts";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,7 +28,13 @@ interface SortOrder {
 export const PlaylistsView: FunctionComponent<{
   title: string;
   playlist: PlaylistDto | undefined;
-}> = ({ playlist, title }) => {
+  renderTrackLink: TracksGridProps["renderTrackLink"];
+  renderAlbumLink: TracksGridProps["renderAlbumLink"];
+  renderDialogs: (tracks: {
+    visibleTracks: TrackDto[] | undefined;
+    allTracks: TrackDto[] | undefined;
+  }) => ReactNode;
+}> = ({ playlist, title, renderTrackLink, renderAlbumLink, renderDialogs }) => {
   const [showPlaylistDetails, setShowPlaylistDetails] =
     useState<boolean>(false);
   const [sortOrder, setSortOrder] = useState<SortOrder | undefined>();
@@ -109,8 +115,11 @@ export const PlaylistsView: FunctionComponent<{
           tracks={sorted}
           sortOrder={sortOrder}
           setSortOrder={(field) => setSortOrder(field)}
+          renderTrackLink={renderTrackLink}
+          renderAlbumLink={renderAlbumLink}
         />
       </div>
+      {renderDialogs({ visibleTracks: sorted, allTracks: tracks })}
     </div>
   );
 };

@@ -12,7 +12,14 @@ import { XOfYFieldPair } from "@components/field-list/XOfYFieldPair.tsx";
 import { TextFieldPair } from "@components/field-list/TextFieldPair.tsx";
 import { LoveField } from "@components/fields/LoveField.tsx";
 
-export function TrackDetailsContents({ track }: { track: TrackDto }) {
+export function TrackDetailsContents({
+  track,
+  onSaved,
+}: {
+  track: TrackDto;
+  /** Called with the track as it is once an edit has been saved and the lists of tracks have been refreshed */
+  onSaved?: (track: TrackDto) => void;
+}) {
   const [patchDto, setPatchDto] = useState<TrackPatchDto>({});
   const [editing, setEditing] = useContext(EditingContext);
 
@@ -31,7 +38,7 @@ export function TrackDetailsContents({ track }: { track: TrackDto }) {
   });
 
   async function handleSave() {
-    await patchTrack({
+    const saved = await patchTrack({
       body: patchDto,
       parameters: {
         id: track.Id,
@@ -41,6 +48,7 @@ export function TrackDetailsContents({ track }: { track: TrackDto }) {
     setEditing(false);
     await queryClient.invalidateQueries({ queryKey: ["track/{id}"] });
     await queryClient.invalidateQueries({ queryKey: ["track"] });
+    onSaved?.(saved);
   }
 
   function handleCancel() {
