@@ -11,7 +11,7 @@ export function TextField(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={"border border-field-outline h-6.5 " + props.className}
+      className={"border border-field-outline px-1 h-6.5 " + props.className}
     />
   );
 }
