@@ -1,4 +1,10 @@
-import { FunctionComponent, SetStateAction, useState } from "react";
+import {
+  Dispatch,
+  FunctionComponent,
+  SetStateAction,
+  useContext,
+  useState,
+} from "react";
 import { ConjunctionDto, PlaylistDetailsDto, PlaylistPatchDto } from "@dtos";
 import { Dialog } from "@components/Dialog.tsx";
 import { Limits } from "./Limits.tsx";
@@ -17,6 +23,10 @@ import {
 } from "@views/playlists/isTopLevelShape.ts";
 import { CantEditDialog } from "@components/CantEditDialog.tsx";
 import { useIsReadonlyMode } from "@utils/useIsReadonlyMode.ts";
+import Button from "@components/Button.tsx";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouteMutation } from "@utils/useRouteMutation.ts";
+import { ErrorAlert } from "@components/ErrorAlert.tsx";
 
 interface PlaylistDetailsProps {
   playlist: PlaylistDetailsDto;
@@ -29,6 +39,7 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
   show,
   onClose,
 }) => {
+  const [patchDto, setPatchDto] = useState<PlaylistPatchDto>({});
   const [editing, setEditing] = useState(false);
   const readonly = useIsReadonlyMode();
   const [cantEditOpen, setCantEditOpen] = useState(false);
@@ -43,6 +54,7 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
 
   function handleClose() {
     setEditing(false);
+    setPatchDto({});
     onClose();
   }
 
@@ -75,7 +87,11 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
         </div>
       </div>
       <EditingContext.Provider value={[editing, setEditing]}>
-        <PlaylistDetailsContents playlist={playlist} />
+        <PlaylistDetailsContents
+          playlist={playlist}
+          patchDto={patchDto}
+          setPatchDto={setPatchDto}
+        />
       </EditingContext.Provider>
     </Dialog>
   );
@@ -83,12 +99,47 @@ export const PlaylistDetails: FunctionComponent<PlaylistDetailsProps> = ({
 
 function PlaylistDetailsContents({
   playlist,
+  patchDto,
+  setPatchDto,
 }: {
   playlist: PlaylistDetailsDto;
+  patchDto: PlaylistPatchDto;
+  setPatchDto: Dispatch<SetStateAction<PlaylistPatchDto>>;
 }) {
-  const [patchDto, setPatchDto] = useState<PlaylistPatchDto>({});
+  const [editing, setEditing] = useContext(EditingContext);
 
   const modified = { ...playlist, ...patchDto };
+
+  const queryClient = useQueryClient();
+
+  const {
+    mutateAsync: patchPlaylist,
+    isPending: patchPlaylistIsPending,
+    error: patchPlaylistError,
+    reset: resetPatch,
+  } = useRouteMutation<PlaylistDetailsDto, { id: number }, PlaylistPatchDto>({
+    url: "playlist/{id}",
+    method: "PATCH",
+  });
+
+  async function handleSave() {
+    await patchPlaylist({
+      body: patchDto,
+      parameters: {
+        id: playlist.Id,
+      },
+    });
+    setPatchDto({});
+    setEditing(false);
+    await queryClient.invalidateQueries({ queryKey: ["playlist/{id}"] });
+    await queryClient.invalidateQueries({ queryKey: ["playlist"] });
+  }
+
+  function handleCancel() {
+    setEditing(false);
+    setPatchDto({});
+    resetPatch();
+  }
 
   // In the patch, a missing property means "leave it" and null means "clear it"
   const rules =
@@ -142,6 +193,25 @@ function PlaylistDetailsContents({
         </div>
       )}
       <Limits playlist={modified} onChange={setPatchDto} />
+      <ErrorAlert error={patchPlaylistError} />
+      {editing && (
+        <div className="self-end flex gap-2">
+          <Button
+            variant="secondary"
+            disabled={patchPlaylistIsPending}
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            disabled={patchPlaylistIsPending}
+            onClick={handleSave}
+          >
+            Save
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
