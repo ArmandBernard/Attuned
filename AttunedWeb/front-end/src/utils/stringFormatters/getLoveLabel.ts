@@ -1,4 +1,4 @@
-export const getLoveLabel = (love: boolean | undefined) => {
+export const getLoveLabel = (love: boolean | null | undefined) => {
   switch (love) {
     case true:
       return "loved";
