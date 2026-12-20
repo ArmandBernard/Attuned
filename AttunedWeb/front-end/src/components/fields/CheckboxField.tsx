@@ -9,7 +9,7 @@ export function CheckboxField(props: InputHTMLAttributes<HTMLInputElement>) {
       type="checkbox"
       disabled={!editing}
       {...props}
-      className={" " + props.className}
+      className={["accent-primary", props.className].join(" ")}
     />
   );
 }
