@@ -147,3 +147,35 @@ describe("validateAlbumSearch", () => {
     });
   });
 });
+
+describe("a track under a playlist at its old address", () => {
+  it("goes to where it is now, and keeps the album that is open", async () => {
+    const router = await load(
+      "/playlists/5/12?album=Abbey%20Road&albumArtist=The%20Beatles",
+    );
+
+    expect(router.state.location.pathname).toBe("/playlists/5/tracks/12");
+    expect(leaf(router).routeId).toBe("/playlists/$playlistId/tracks/$trackId");
+    expect(leaf(router).params).toEqual({ playlistId: "5", trackId: "12" });
+    expect(leaf(router).search).toEqual({
+      album: "Abbey Road",
+      albumArtist: "The Beatles",
+    });
+  });
+
+  it("replaces the old address in the history, so back doesn't go to it again", async () => {
+    const router = await load("/playlists/5/12");
+
+    expect(router.history.location.pathname).toBe("/playlists/5/tracks/12");
+    expect(router.history.length).toBe(1);
+  });
+
+  it("is not a track when it is not an id", async () => {
+    const router = await load("/playlists/5/albums");
+
+    expect(router.state.location.pathname).toBe("/playlists/5/albums");
+    expect(router.state.matches.some((m) => m.status === "notFound")).toBe(
+      true,
+    );
+  });
+});
