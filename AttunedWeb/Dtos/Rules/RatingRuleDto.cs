@@ -20,5 +20,5 @@ public record RatingRuleDto : IRuleDto
     
 
     [TsProperty(Type = "Rating | undefined")]
-    public required long? ValueB { get; init; }
+    public long? ValueB { get; init; }
 }
